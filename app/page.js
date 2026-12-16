@@ -1,0 +1,321 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const TIMES=[];for(let h=0;h<24;h++)for(const m of[0,30])TIMES.push(`${h%12||12}:${m?'30':'00'} ${h<12?'AM':'PM'}`);
+const mins=t=>{let[a,b]=t.split(' '),[h,m]=a.split(':').map(Number);if(b==='PM'&&h!==12)h+=12;if(b==='AM'&&h===12)h=0;return h*60+m};
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+const defaultWeek=()=>DAYS.map((day,i)=>({day,on:i<6,intervals:i<5?[{s:'10:00 AM',e:'1:00 PM'},{s:'3:00 PM',e:'6:00 PM'}]:i===5?[{s:'11:00 AM',e:'2:00 PM'}]:[]}));
+const seed=[
+{id:1,name:'Priya Sharma',ini:'PS',service:'30 min call',when:'Tomorrow, 11:00 AM',price:1500,status:'pending',note:'I want feedback on my portfolio and help planning my next 90 days.'},
+{id:2,name:'Kabir Mehta',ini:'KM',service:'15 min call',when:'Today, 4:00 PM',price:999,status:'upcoming',note:'Quick review of my content plan.'},
+{id:3,name:'Ananya Iyer',ini:'AI',service:'30 min call',when:'Tomorrow, 6:30 PM',price:1799,status:'pending',note:'Growing my channel and pricing my first offer.'}];
+const COLORS=[['Purple','#5B2EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#EF4444']];
+const FONTS=['Geist','Figtree','DM Sans','Urbanist'];
+
+export default function Page(){
+ const[screen,setScreen]=useState('landing'),[modal,setModal]=useState(null),[mode,setMode]=useState('join');
+ const[method,setMethod]=useState('email'),[identity,setIdentity]=useState('aanya@example.com');
+ const[toast,setToast]=useState(''),[tab,setTab]=useState('Bookings'),[view,setView]=useState('hero');
+ const[week,setWeek]=useState(defaultWeek),[saved,setSaved]=useState(JSON.stringify(defaultWeek()));
+ const[unavail,setUnavail]=useState([]),[savedU,setSavedU]=useState('[]');
+ const[calls,setCalls]=useState(seed),[copyFrom,setCopyFrom]=useState(null);
+ const[showUn,setShowUn]=useState(false),[unsaved,setUnsaved]=useState(null);
+ const[decline,setDecline]=useState(null),[drawer,setDrawer]=useState(null),[live,setLive]=useState(null);
+ const[profile,setProfile]=useState({first:'Aanya',last:'Kapoor',user:'aanya',photo:''});
+ const[site,setSite]=useState({color:COLORS[0],font:'Geist'}),[building,setBuilding]=useState(false);
+ const dirty=JSON.stringify(week)!==saved||JSON.stringify(unavail)!==savedU;
+ const show=m=>{setToast(m);setTimeout(()=>setToast(''),3600)};
+ useEffect(()=>{const d=new URLSearchParams(location.search).get('demo');if(!d)return;
+  if(d==='login'){setMode('signin');setModal('entry')}else if(d==='phone'){setMethod('phone');setIdentity('+91 98765 43210');setModal('entry')}
+  else if(['password','reset','create-password','otp','profile','crop','website'].includes(d))setModal(d);
+  else if(d==='building'){setModal('website');setBuilding(true)}
+  else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer'].includes(d)){setScreen('dashboard');
+   setView(d==='availability'||d==='unavailable'||d==='unsaved'?'availability':d==='dashboard'?'hero':'calls');
+   if(d==='decline')setDecline(seed[0]);if(d==='drawer')setDrawer(seed[0]);if(d==='unavailable')setShowUn(true);
+   if(d==='unsaved'){setWeek(w=>w.map((x,i)=>i?x:{...x,intervals:[{s:'10:30 AM',e:'1:00 PM'},x.intervals[1]]}));setUnsaved('Messages')}}},[]);
+ const dash=(v='hero',msg)=>{setModal(null);setBuilding(false);setScreen('dashboard');setView(v);if(msg)show(msg)};
+ const save=()=>{if(week.some(d=>d.on&&d.intervals.some(iv=>mins(iv.e)<=mins(iv.s)))){show('End time must be after start time');return false}
+  setSaved(JSON.stringify(week));setSavedU(JSON.stringify(unavail));show('Availability saved · Your booked calls stay as they are');return true};
+ const discard=()=>{setWeek(JSON.parse(saved));setUnavail(JSON.parse(savedU));show('Changes discarded')};
+ const nav=t=>{if(dirty&&view==='availability'&&t!=='Bookings'){setUnsaved(t);return}setTab(t)};
+ const switchView=v=>{if(dirty&&view==='availability'&&v!==view){setUnsaved('view:'+v);return}setView(v)};
+ const P={modal,setModal,mode,method,setMethod,identity,setIdentity,profile,setProfile,site,setSite,building,setBuilding,dash,show};
+ return <div className="frame1440">
+  {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setModal('entry')}} show={show}/>:<div className="dash">
+   <Sidebar tab={tab} nav={nav} show={show}/>
+   <main className="main1100">{tab!=='Bookings'?<div className="placeholder"><h1>{tab}</h1><p>Outside assignment scope — Bookings is built out.</p><button className="btn48" onClick={()=>setTab('Bookings')}>Go to Bookings</button></div>:
+   <Bookings view={view} switchView={switchView} week={week} setWeek={setWeek} unavail={unavail} setUnavail={setUnavail}
+    dirty={dirty} save={save} discard={discard} setCopyFrom={setCopyFrom} setShowUn={setShowUn} calls={calls} show={show}
+    accept={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x));show(`Accepted — ${r.name} has been notified`)}}
+    setDecline={setDecline} setDrawer={setDrawer} setLive={setLive}/>}</main></div>}
+  {modal&&<Auth {...P}/>}
+  {copyFrom!==null&&<CopyModal week={week} from={copyFrom} close={()=>setCopyFrom(null)} apply={ts=>{setWeek(w=>w.map((d,i)=>ts.includes(i)?{...d,on:week[copyFrom].on,intervals:week[copyFrom].intervals.map(x=>({...x}))}:d));setCopyFrom(null);show(`Copied to ${ts.map(i=>DAYS[i].slice(0,3)).join(', ')} · skipped Sun (unavailable)`)}}/>}
+  {showUn&&<UnavailableModal close={()=>setShowUn(false)} add={u=>{setUnavail([...unavail,u]);setShowUn(false);show('Unavailable days blocked')}} show={show} existing={unavail}/>}
+  {unsaved&&<div className="overlay"><div className="modal560 unsaved"><h2>Save changes to availability?</h2><p>You changed your weekly hours. If you leave now, these changes won’t be saved.</p>
+   <div className="rowbtns"><button className="btn48 outline" onClick={()=>{discard();const u=unsaved;setUnsaved(null);u.startsWith('view:')?setView(u.slice(5)):setTab(u)}}>Discard</button>
+   <button className="btn48" onClick={()=>{if(save()){const u=unsaved;setUnsaved(null);u.startsWith('view:')?setView(u.slice(5)):setTab(u)}}}>Save and leave</button></div>
+   <button className="textlink centerlink" onClick={()=>setUnsaved(null)}>Keep editing</button></div></div>}
+  {decline&&<DeclineModal req={decline} close={()=>setDecline(null)} confirm={()=>{setCalls(c=>c.map(x=>x.id===decline.id?{...x,status:'declined'}:x));const r=decline;setDecline(null);show(`Request declined · ${r.name.split(' ')[0]} is refunded ₹${r.price.toLocaleString('en-IN')}`)}}/>}
+  {drawer&&<Drawer req={drawer} close={()=>setDrawer(null)} accept={()=>{setCalls(c=>c.map(x=>x.id===drawer.id?{...x,status:'upcoming'}:x));setDrawer(null);show('Request accepted')}} decline={()=>{setDecline(drawer);setDrawer(null)}}/>}
+  {live&&<LiveCall req={live} close={()=>setLive(null)} show={show}/>}
+  {toast&&<div className="toast">{toast}<button onClick={()=>setToast('')}>Undo</button></div>}
+ </div>}
+
+function Landing({open,show}){
+ return <div className="landing"><header className="landbar"><div className="logoph">LOGO</div>
+  <nav>{['Nav1','Nav2','Nav3','Nav4'].map(x=><a key={x} href="#" onClick={e=>{e.preventDefault();show('Dummy link')}}>{x}</a>)}</nav>
+  <div className="landact"><button className="signin" onClick={()=>open('signin')}>Sign In</button><button className="joinbtn" onClick={()=>open('join')}>Join as a Creator</button></div></header>
+  <main className="landmain"><div className="eyebrow">PLACEHOLDER EYEBROW TEXT</div>
+  <h1>Lo-Fi Dummy Headline Goes Here</h1>
+  <p>Placeholder supporting copy for the dummy landing page. This text stands in for real messaging until content is finalized.</p>
+  <div className="landcta"><button className="btn48 landbtn" onClick={()=>open('join')}>Get Started</button>
+  <button className="btn48 outline landbtn" onClick={()=>show('Dummy link')}>Learn More</button></div>
+  <div className="imageph">IMAGE PLACEHOLDER</div></main></div>}
+
+function Sidebar({tab,nav,show}){
+ const groups=[['OVERVIEW',[['⌂','Home'],['▦','Bookings'],['✉','Messages'],['↗','Analytics']]],
+ ['MAIN',[['◆','Brands & Work',3],['⚡','DM Automation'],['◷','Scheduling Posts']]],
+ ['MORE',[['▣','Wallet & Earnings'],['◉','Learn & Earn']]]];
+ return <aside className="sidebar"><div className="sidebrand">Creators.app</div>
+  <div className="yourweb"><span>YOUR WEBSITE</span><button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});show('Link copied — creators.app/aanya')}}><i>AK</i>creators.app/aanya <em>›</em></button></div>
+  <nav>{groups.map(([g,items])=><div className="sidegroup" key={g}><div className="grouplabel">{g}</div>
+   {items.map(([ic,n,b])=><button key={n} className={tab===n?'on':''} onClick={()=>nav(n)}><span>{ic}</span>{n}{b&&<em className="badge3">{b}</em>}</button>)}</div>)}</nav>
+  <div className="sideuser"><span className="avatar42">KD</span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span>⌄</span></div></aside>}
+
+function Bookings(p){
+ if(p.view==='hero')return <div className="bookpage"><Head view={p.view} sw={p.switchView}/>
+  <section className="hero390"><div className="herocopy"><div className="heroeyebrow">GET STARTED • 2 STEPS + OPTIONAL</div>
+   <h2>Get paid for your time</h2><p>Let fans book 1:1 calls with you. Set your hours and prices, share your link, and get paid upfront.</p>
+   <button className="getstarted" onClick={()=>p.switchView('availability')}>Get started →</button></div>
+   <div className="priyacard"><span className="avatar42">PS</span><div><b>Priya Sharma</b><small>30 min call · Tomorrow 11:00 AM</small></div><strong>₹1,500</strong></div>
+   <div className="bookingpreview"><small>Your booking page</small><b>creators.app/aanya</b><span>15 min call <em>₹999</em></span><span>30 min call <em>₹1,799</em></span></div></section>
+  <section className="steps3">{[['1','Set your hours','Choose when you’re available for calls.'],['2','Set your prices','Price 15, 30 and 60 minute calls.'],['3','Share your link','Fans book and pay upfront.']].map(([n,t,b])=><article key={n}><em>{n}</em><h3>{t}</h3><p>{b}</p></article>)}</section></div>;
+ if(p.view==='availability')return <Availability {...p}/>;
+ return <Calls {...p}/>}
+
+function Head({view,sw,save,dirty}){
+ return <header className="pagehead"><div><h1>{view==='availability'?'Availability & pricing':'Bookings'}</h1>
+  <p>{view==='availability'?'Set when fans can book you and what each call costs.':'Manage fan call requests and upcoming calls.'}</p></div>
+  {view==='availability'?<button className={'savebeige'+(dirty?' dirty':'')} onClick={save}>Save availability</button>:null}
+  <div className="tabs">{view==='availability'?<><button className="on">Availability</button><button onClick={()=>sw('calls')}>Pricing</button></>
+   :<><button className={view==='calls'?'on':''} onClick={()=>sw('calls')}>Calls</button><button onClick={()=>sw('availability')}>Availability</button></>}</div></header>}
+
+function Availability(p){
+ const upd=(i,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,...patch}:d));
+ const updIv=(i,k,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,intervals:d.intervals.map((iv,x)=>x===k?{...iv,...patch}:iv)}:d));
+ return <div className="bookpage"><Head view="availability" sw={p.switchView} save={p.save} dirty={p.dirty}/>
+ <div className="availgrid"><section className="availleft"><div className="cardhead"><div><h3>Weekly hours</h3><p>Times are in IST (UTC+5:30)</p></div></div>
+  {p.week.map((d,i)=><div className="dayrow" key={d.day}><label className="switch"><input type="checkbox" checked={d.on} onChange={e=>upd(i,{on:e.target.checked,intervals:e.target.checked&&!d.intervals.length?[{s:'10:00 AM',e:'1:00 PM'}]:d.intervals})}/><i/></label>
+   <b className="dayname">{d.day.slice(0,3)}</b>
+   {d.on?<div className="intervals">{d.intervals.map((iv,k)=><div className="interval" key={k}>
+     <select value={iv.s} onChange={e=>updIv(i,k,{s:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select><span>–</span>
+     <select className={mins(iv.e)<=mins(iv.s)?'bad':''} value={iv.e} onChange={e=>updIv(i,k,{e:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select>
+     <button className="iconbtn" title="Copy hours" onClick={()=>p.setCopyFrom(i)}>⧉</button>
+     <button className="iconbtn" title="Remove" onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>🗑</button></div>)}
+     <button className="addhours" onClick={()=>upd(i,{intervals:[...d.intervals,{s:'7:00 PM',e:'9:00 PM'}]})}>+ Add hours</button></div>
+    :<span className="unavailtxt">Unavailable</span>}</div>)}
+  {p.dirty&&<div className="dirtybar"><span>● Unsaved changes</span><button className="textlink" onClick={p.discard}>Discard</button></div>}
+ </section>
+ <aside className="availright"><section className="sidecard"><h3>Booking rules</h3>
+   {[['Minimum notice','2 hours'],['Buffer between calls','15 min'],['Max bookings / day','6']].map(([a,b])=><div className="rulerow" key={a}><span>{a}</span><b>{b}</b></div>)}</section>
+  <section className="sidecard"><h3>Unavailable days</h3>
+   {p.unavail.map((u,i)=><div className="datechip" key={i}>{u.date}{u.label?' · '+u.label:''}<button onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>✕</button></div>)}
+   <button className="btn48 outline full" onClick={()=>p.setShowUn(true)}>+ Add unavailable days</button></section>
+  <div className="linkpill">creator.link/aisha</div></aside></div></div>}
+
+function Calls(p){
+ const pending=p.calls.filter(c=>c.status==='pending'),up=p.calls.filter(c=>c.status==='upcoming');
+ return <div className="bookpage"><Head view="calls" sw={p.switchView}/>
+ <section className="statsrow">{[['Pending requests','3'],['Upcoming calls','5'],['Earnings this month','₹18,450']].map(([a,b])=><article key={a}><span>{a}</span><b>{b}</b></article>)}</section>
+ <div className="callsgrid"><div className="callsleft"><h3 className="sectiontitle">Requests</h3>
+  {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="avatar42">{r.ini}</span>
+   <div><b>{r.name}</b><small>{r.service} · {r.when}</small></div><strong>₹{r.price.toLocaleString('en-IN')}</strong></div>
+   <p>“{r.note}”</p><div className="reqfoot"><span>Respond within 22h</span>
+   <button className="btn48 outline smallbtn" onClick={()=>p.setDrawer(r)}>View details</button>
+   <button className="btn48 outline smallbtn" onClick={()=>p.setDecline(r)}>Decline</button>
+   <button className="btn48 smallbtn" onClick={()=>p.accept(r)}>Accept</button></div></article>)}
+  {p.calls.filter(c=>c.status==='declined').map(r=><div className="declinedrow" key={r.id}>{r.name} · Declined · refunded ₹{r.price.toLocaleString('en-IN')}</div>)}
+  <h3 className="sectiontitle">Upcoming</h3>
+  {up.map(r=><article className="upcoming88" key={r.id}><span className="avatar42">{r.ini}</span><div><b>{r.name}</b><small>{r.service} · {r.when}</small></div>
+   <strong>₹{r.price.toLocaleString('en-IN')}</strong><button className="iconbtn">•••</button></article>)}
+  <button className="cancelall" onClick={()=>p.show('Cancel all upcoming calls — confirm in full product')}>Cancel all upcoming calls</button></div>
+ <aside className="nextcall"><span className="livepill">● Live now</span><h3>Next call</h3>
+  <div className="nextperson"><span className="avatar42 light">KM</span><div><b>Kabir Mehta</b><small>15 min call · Started 2 min ago</small></div></div>
+  <p>Kabir is waiting for you.</p><button className="joinnow" onClick={()=>p.setLive(p.calls[1])}>Join now</button>
+  <button className="viewdetails" onClick={()=>p.setDrawer(p.calls[1])}>View details</button></aside></div></div>}
+
+function Auth(p){
+ const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='password'?'modal560 pass455':'modal560 creator600';
+ return <div className="overlay authoverlay" onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+  {back&&!p.building&&<button className="backarrow" onClick={()=>p.setModal(back)}>←</button>}
+  {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
+  :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
+  :p.modal==='otp'?<Otp {...p}/>:p.modal==='profile'?<Profile {...p}/>:p.modal==='crop'?<Crop {...p}/>:<Website {...p}/>}
+ </div></div>}
+
+function Entry(p){
+ const[err,setErr]=useState('');
+ const submit=e=>{e.preventDefault();const v=p.identity.trim();
+  if(p.method==='email'&&!emailOk(v)){setErr('⚠ Please enter a valid email address.');return}
+  if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
+  setErr('');p.setModal(p.method==='phone'?'otp':p.mode==='signin'||v==='aanya@example.com'?'password':'create-password')};
+ const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
+ return <form onSubmit={submit}><div className="logo72">◍</div><h2 className="authh">Welcome to Creators.app</h2>
+  <p className="authsub">Please sign in or sign up below.</p>
+  <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
+   <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity(p.method==='email'?'+91 98765 43210':'aanya@example.com');setErr('')}}>
+   {p.method==='email'?'☎ Use Mobile Number':'✉ Use Email'}</button></div>
+  <input className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)} autoFocus/>
+  {err&&<div className="errtxt">{err}</div>}
+  <button className="btn48 full" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button>
+  {p.method==='email'&&<div className="socialcol">
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><b className="g">G</b>Sign in with Google</button>
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div>}
+ </form>}
+function Apple(){return <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.81 1.1-1.61 1.56-3.17 1.58-3.25-.03-.02-3.04-1.17-3.07-4.59ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>}
+function Pill({p}){return <div className="idpill"><span>{p.identity}</span><button type="button" onClick={()=>p.setModal('entry')}>Edit</button></div>}
+function Password(p){
+ const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
+ return <form onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.dash('hero','Welcome back, Aanya')}}>
+  <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
+  <div className={'pwwrap'+(err?' error':'')}><input type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
+  <button type="button" onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
+  {err&&<div className="errtxt">{err}</div>}
+  <div className="forgotrow"><button type="button" className="textlink" onClick={()=>p.setModal('reset')}>Forgot password?</button></div>
+  <button className="btn48 full" disabled={!pw}>Log In</button></form>}
+function CreatePw(p){
+ const[pw,setPw]=useState(''),[show,setShow]=useState(false);
+ const ok=pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
+ const err=pw&&!ok;
+ return <form onSubmit={e=>{e.preventDefault();if(ok)p.setModal('otp')}}><Pill p={p}/>
+  <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
+  <div className={'pwwrap'+(err?' error':'')}><input type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
+  <button type="button" onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
+  {err?<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>
+  :<div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>}
+  <button className="btn48 full" disabled={!ok}>Create Account</button></form>}
+function Reset(p){
+ const[email,setEmail]=useState(p.identity.includes('@')?p.identity:'aanya@example.com');
+ return <form onSubmit={e=>{e.preventDefault();if(emailOk(email)){p.setIdentity(email);p.setModal('reset-sent')}}}>
+  <h2 className="authh left">Reset your password</h2><p className="authsub left">Enter the email linked to your account and we’ll send you a reset link.</p>
+  <label className="flabel">Email</label><input className="input54" value={email} onChange={e=>setEmail(e.target.value)} autoFocus/>
+  <button className="btn48 full" disabled={!emailOk(email)}>Send reset link</button>
+  <button type="button" className="textlink centerlink" onClick={()=>p.setModal('password')}>Back to Log In</button></form>}
+function ResetSent(p){return <div><Pill p={p}/><h2 className="authh left">Check your inbox</h2>
+ <p className="authsub left">We’ve sent a password reset link to {p.identity}.</p>
+ <button className="btn48 full" onClick={()=>p.setModal('password')}>Back to Log In</button>
+ <p className="resend">Didn’t get it? <button className="textlink" onClick={()=>p.show('Reset link resent')}>Resend</button></p></div>}
+function Otp(p){
+ const[d,setD]=useState(Array(6).fill('')),[err,setErr]=useState(''),[secs,setSecs]=useState(30),refs=useRef([]);
+ useEffect(()=>{if(!secs)return;const t=setTimeout(()=>setSecs(secs-1),1000);return()=>clearTimeout(t)},[secs]);
+ const change=(i,v)=>{v=v.replace(/\D/g,'');const n=[...d];
+  if(v.length>1){v.slice(0,6-i).split('').forEach((c,k)=>n[i+k]=c);setD(n);refs.current[Math.min(5,i+v.length)]?.focus();return}
+  n[i]=v;setD(n);if(v&&i<5)refs.current[i+1]?.focus()};
+ return <div><h2 className="authh left">Enter verification code</h2>
+  <p className="authsub left">We sent a 6-digit code to {p.method==='phone'?p.identity:'+91 98765 43210'}.</p>
+  <div className="otpboxes">{d.map((x,i)=><input key={i} ref={el=>refs.current[i]=el} className={err?'error':''} value={x} inputMode="numeric" autoFocus={!i}
+   onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
+  {err&&<div className="errtxt">{err}</div>}
+  <p className="resend left">Didn’t get a code? {secs?`Resend in 00:${String(secs).padStart(2,'0')}`:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
+  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'||d.join('')==='482916'?p.setModal('profile'):setErr('⚠ Incorrect code. Check the code and try again.')}>Verify</button>
+  <p className="demo">Demo code: 123456</p></div>}
+function Profile(p){
+ const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState('');
+ const taken=['admin','creators','support'].includes(f.user);
+ const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
+ return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required');return}p.setModal('website')}}>
+  <h2 className="authh left">Complete your profile</h2><p className="authsub left">This is how fans will see you.</p>
+  <div className="avatarpick">{f.photo?<img src={f.photo} alt=""/>:<span>👤</span>}
+   <label className="plusbadge">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
+  {f.photo&&<button type="button" className="replace" onClick={()=>p.setModal('crop')}>Replace Photo</button>}
+  <div className="namegrid"><input className="input54" placeholder="First Name" value={f.first} onChange={e=>set('first',e.target.value)}/>
+   <input className="input54" placeholder="Last Name" value={f.last} onChange={e=>set('last',e.target.value)}/></div>
+  <input className={'input54'+(taken?' error':'')} placeholder="Username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/>
+  {err&&<div className="errtxt">{err}</div>}
+  <div className="usernameurl">creators.app/{f.user||'username'}</div>
+  <button className="btn48 full purplebtn" disabled={!f.first||!f.last||!f.user||taken}>Continue</button></form>}
+function Crop(p){
+ const[zoom,setZoom]=useState(1),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
+ return <div><h2 className="authh left">Crop your photo</h2>
+  <p className="authsub left">For best results, use a PNG or JPG image at least 300 × 300px.</p>
+  <div className="croparea" onPointerDown={e=>{drag.current={x:e.clientX-pos.x,y:e.clientY-pos.y};e.target.setPointerCapture(e.pointerId)}}
+   onPointerMove={e=>drag.current&&setPos({x:e.clientX-drag.current.x,y:e.clientY-drag.current.y})} onPointerUp={()=>drag.current=null}>
+   {p.profile.photo?<img src={p.profile.photo} alt="" draggable={false} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>:<span className="cropplaceholder">👤</span>}
+   <div className="cropring"/></div>
+  <div className="zoomrow"><span>− 🔍</span><input type="range" min="1" max="2.5" step=".05" value={zoom} onChange={e=>setZoom(+e.target.value)}/><span>🔍 +</span></div>
+  <div className="croprow"><button className="textlink" onClick={()=>p.setModal('profile')}>Cancel</button>
+  <button className="btn48 savephoto" onClick={()=>{if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'});p.setModal('profile');p.show('Photo saved')}}>Save Photo</button></div></div>}
+function Website(p){
+ const s=p.site;
+ return <div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
+   <div className="previewbanner"/><div className="previewavatar">{p.profile.photo&&p.profile.photo!=='demo'?<img src={p.profile.photo} alt=""/>:'AK'}</div>
+   <b>Maya Chen</b><small>creators.app/{p.profile.user||'aanya'}</small>
+   <span className="previewbtn">Book a 1:1 call</span><span className="previewbtn ghost">Send an enquiry</span></div>
+  <div className="siteright"><h2 className="authh left">Make it yours</h2>
+   <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
+   <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div>
+   <ul className="benefits"><li>✓ Your own booking page</li><li>✓ Payments handled for you</li><li>✓ Share one link everywhere</li></ul>
+   <button className="btn64 purplebtn full" onClick={()=>p.setBuilding(true)}>Complete Building the Website</button>
+   <button className="btn64 skip full" onClick={()=>p.dash('hero','Welcome — your dashboard is ready')}>Skip to Dashboard</button></div></div>}
+function Building(p){
+ const[pct,setPct]=useState(12);
+ useEffect(()=>{if(new URLSearchParams(location.search).get('demo')==='building'){setPct(68);return}
+  const t=setInterval(()=>setPct(v=>{if(v>=100){clearInterval(t);setTimeout(()=>p.dash('hero','Your website is live — creators.app/aanya'),400);return 100}return Math.min(100,v+11)}),220);return()=>clearInterval(t)},[]);
+ return <div className="building"><div className="buildring" style={{background:`conic-gradient(#5B2EFF ${pct*3.6}deg,#ECEDE8 0)`}}><span>{pct}%</span></div>
+  <h2 className="authh">Building your website</h2><p className="authsub">Publishing creators.app/{p.profile.user||'aanya'}…</p></div>}
+
+function CopyModal({week,from,close,apply}){
+ const[targets,setTargets]=useState([1,2,3,4].filter(i=>i!==from));
+ const toggle=i=>setTargets(t=>t.includes(i)?t.filter(x=>x!==i):[...t,i]);
+ return <div className="overlay" onClick={close}><div className="modal560 copymodal" onClick={e=>e.stopPropagation()}>
+  <h2>Copy {DAYS[from]}’s hours to</h2>
+  {DAYS.map((d,i)=>i!==from&&<label key={d} className={'copyrow'+(i===6?' disabled':'')}>
+   <input type="checkbox" disabled={i===6} checked={targets.includes(i)} onChange={()=>toggle(i)}/>{d}{i===6&&<small>Unavailable</small>}</label>)}
+  <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
+  <button className="btn48" disabled={!targets.length} onClick={()=>apply(targets)}>Apply</button></div></div></div>}
+function UnavailableModal({close,add,show,existing}){
+ const[date,setDate]=useState(''),[label,setLabel]=useState('');
+ const now=new Date(),[cur,setCur]=useState(new Date(now.getFullYear(),now.getMonth(),1));
+ const days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),first=new Date(cur.getFullYear(),cur.getMonth(),1).getDay();
+ const pick=d=>setDate(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+ return <div className="overlay" onClick={close}><div className="modal560 unmodal" onClick={e=>e.stopPropagation()}>
+  <h2>Add unavailable days</h2><p>Fans won’t be able to book you on these days.</p>
+  <div className="calhead"><button onClick={()=>setCur(new Date(cur.getFullYear(),cur.getMonth()-1,1))}>‹</button>
+   <b>{cur.toLocaleString('en',{month:'long',year:'numeric'})}</b>
+   <button onClick={()=>setCur(new Date(cur.getFullYear(),cur.getMonth()+1,1))}>›</button></div>
+  <div className="calendar">{['S','M','T','W','T','F','S'].map((d,i)=><span key={i} className="caldow">{d}</span>)}
+   {Array(first).fill(0).map((_,i)=><span key={'e'+i}/>)}
+   {Array.from({length:days},(_,i)=>i+1).map(d=><button key={d} className={date.endsWith('-'+String(d).padStart(2,'0'))?'on':''} onClick={()=>pick(d)}>{d}</button>)}</div>
+  <label className="flabel">Reason (optional)</label>
+  <input className="input54" placeholder="e.g. Holiday" value={label} onChange={e=>setLabel(e.target.value)}/>
+  <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
+  <button className="btn48" onClick={()=>{if(!date)return show('Pick a date first');if(existing.some(u=>u.date===date))return show('That date is already blocked');add({date,label})}}>Block days</button></div></div></div>}
+function DeclineModal({req,close,confirm}){
+ const[reason,setReason]=useState('I’m unavailable at this time'),[msg,setMsg]=useState('');
+ return <div className="overlay" onClick={close}><div className="modal560 declinemodal" onClick={e=>e.stopPropagation()}>
+  <h2>Decline {req.name.split(' ')[0]}’s request?</h2><p>{req.name.split(' ')[0]} will be notified and refunded in full.</p>
+  {['I’m unavailable at this time','Not the right fit','Other'].map(r=><label className="radiorow" key={r}>
+   <input type="radio" name="reason" checked={reason===r} onChange={()=>setReason(r)}/>{r}</label>)}
+  <textarea placeholder="Add a message (optional)…" value={msg} onChange={e=>setMsg(e.target.value)}/>
+  <div className="refundnote">{req.name.split(' ')[0]} will be refunded ₹{req.price.toLocaleString('en-IN')}</div>
+  <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
+  <button className="btn48 danger" onClick={confirm}>Decline request</button></div></div></div>}
+function Drawer({req,close,accept,decline}){
+ return <div className="overlay drawerbg" onClick={close}><aside className="drawer500" onClick={e=>e.stopPropagation()}>
+  <button className="xbtn" onClick={close}>✕</button><span className="avatar42 big">{req.ini}</span>
+  <h2>{req.name}</h2><p className="muted">{req.service} · {req.when} IST</p>
+  <div className="drawerrows"><div><span>Price paid</span><b>₹{req.price.toLocaleString('en-IN')}</b></div>
+  <div><span>Status</span><b>{req.status}</b></div></div>
+  <h3>Message from {req.name.split(' ')[0]}</h3><p className="notebox">“{req.note}”</p>
+  {req.status==='pending'&&<div className="rowbtns"><button className="btn48 outline" onClick={decline}>Decline</button>
+  <button className="btn48" onClick={accept}>Accept</button></div>}</aside></div>}
+function LiveCall({req,close,show}){
+ const[secs,setSecs]=useState(120),[muted,setMuted]=useState(false),[cam,setCam]=useState(true);
+ useEffect(()=>{const t=setInterval(()=>setSecs(s=>s+1),1000);return()=>clearInterval(t)},[]);
+ return <div className="overlay dark"><div className="livemodal"><div className="livehead"><span className="livedot">● LIVE</span>
+  <b>{req.service} with {req.name}</b><span>{String(Math.floor(secs/60)).padStart(2,'0')}:{String(secs%60).padStart(2,'0')}</span></div>
+  <div className="stage"><span className="avatar42 huge">{req.ini}</span><b>{req.name}</b><small>{cam?'Camera on':'Camera off'} · {muted?'You are muted':'You are unmuted'}</small></div>
+  <div className="livecontrols"><button onClick={()=>setMuted(!muted)}>{muted?'Unmute':'Mute'}</button>
+  <button onClick={()=>setCam(!cam)}>{cam?'Camera off':'Camera on'}</button>
+  <button className="end" onClick={()=>{close();show('Call ended')}}>End call</button></div></div></div>}
