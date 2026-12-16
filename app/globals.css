@@ -231,3 +231,77 @@ h1,h2,h3{color:#353241;letter-spacing:-.02em}.muted{color:#77736B}
 .interval{gap:6px}.interval select{width:102px;height:36px;font-size:14px}
 .intervals{gap:6px}.iconbtn{padding:3px}.addhours{font-size:12px}
 .interval select{width:88px;font-size:13px;padding:0 4px}.dayrow{gap:10px}.intervals{gap:4px}
+
+/* ===== Responsive layer: desktop Figma exact >=1440, fluid below ===== */
+html,body{max-width:100%;overflow-x:hidden}
+img,video{max-width:100%}
+@media(max-width:1439px){
+ body{overflow-x:hidden}
+ .frame1440{width:100%}
+ .main1100{width:auto;flex:1;min-width:0;margin-left:0;padding:32px 28px 56px}
+ .bookpage,.hero390{width:100%}
+ .availleft{width:auto;flex:1;min-width:0}.availright{width:320px;flex:none}
+ .callsleft{width:auto;flex:1;min-width:0}.request184,.upcoming88{width:100%}
+ .statsrow{grid-template-columns:repeat(3,1fr)}.statsrow article{width:auto}
+ .landmain{padding:64px 40px}
+ .modalwebsite{width:min(1024px,100%)}
+}
+@media(max-width:1024px){
+ .dash{flex-direction:column}
+ .sidebar{width:100%;padding:16px 20px;border-right:0;border-bottom:1px solid #E8E5DC}
+ .sidebrand{padding:0 0 12px}.yourweb{margin-bottom:12px}
+ .sidebar nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+ .sidegroup{margin:0;display:flex;gap:6px;flex:none}.grouplabel{display:none}
+ .sidegroup button{width:auto;white-space:nowrap;padding:0 14px}
+ .sideuser{border-top:0;padding-top:10px}
+ .main1100{padding:24px 20px 48px}
+ .hero390{height:auto;padding:40px 32px}
+ .priyacard,.bookingpreview{position:static;width:100%;margin-top:16px}
+ .steps3{grid-template-columns:1fr}
+ .availgrid,.callsgrid{flex-direction:column}
+ .availleft,.availright,.nextcall{width:100%;height:auto;overflow:visible}
+ .websitegrid{grid-template-columns:1fr}
+ .siteright{width:100%}.fontrows button{width:100%}
+ .landbar nav{display:none}
+}
+@media(max-width:640px){
+ .landbar{height:auto;padding:14px 16px;gap:10px;flex-wrap:wrap}
+ .logoph{width:84px}.landact{gap:12px;margin-left:auto}
+ .joinbtn{padding:0 14px;font-size:14px}
+ .landmain{padding:40px 20px 36px}.landmain h1{font-size:34px}.landmain p{font-size:16px}
+ .landcta{flex-direction:column;align-items:stretch}.landbtn{width:100%}
+ .imageph{height:220px}
+ .pagehead{min-height:0;margin-bottom:20px}.pagehead h1{font-size:26px}
+ .tabs{position:static;margin-top:16px;width:fit-content;max-width:100%;overflow-x:auto}
+ .bookpage>.hero390,.bookpage>.steps3,.bookpage>.statsrow,.bookpage>.callsgrid,.bookpage>.availgrid{margin-top:20px}
+ .savebeige{position:static;margin-top:14px;width:100%}
+ .hero390{padding:28px 20px;border-radius:18px}.hero390 h2{font-size:30px}.hero390 p{font-size:15px}
+ .getstarted{width:100%}
+ .statsrow{grid-template-columns:1fr;gap:12px}.statsrow article{height:auto;padding:18px}.statsrow b{font-size:28px}
+ .request184{height:auto;padding:18px}.reqfoot{flex-wrap:wrap}.reqfoot span{width:100%;margin:0 0 4px}
+ .reqfoot .smallbtn{flex:1;padding:0 8px;font-size:13px}
+ .upcoming88{height:auto;padding:16px;flex-wrap:wrap}
+ .dayrow{flex-wrap:wrap;gap:10px}.intervals{width:100%}
+ .interval{flex-wrap:wrap}.interval select{flex:1;min-width:104px}
+ .overlay{padding:12px;align-items:start}
+ .modal560,.modal440,.modal374,.modalwebsite,.livemodal{width:100%;max-width:560px;padding:28px 20px;border-radius:18px;margin:auto}
+ .creator600,.pass455,.otp384{min-height:0;height:auto}
+ .modal560 .input54,.modal560 .btn48.full,.modal560 .socialbtn,.idpill,.pwwrap,.forgotrow,.modal440 .input54,.modal440 .btn48.full,.modal440 .pwwrap,.unmodal .input54,.declinemodal textarea{width:100%}
+ .authh{font-size:22px}.logo72{width:60px;height:60px}
+ .otpboxes{gap:8px;justify-content:space-between}.otpboxes input{width:100%;min-width:0;height:54px;font-size:20px}
+ .namegrid{grid-template-columns:1fr 1fr;gap:10px}.namegrid .input54{width:100%}
+ .croparea{width:min(260px,100%);height:auto;aspect-ratio:1}.croparea img{width:100%;height:100%}
+ .drawer500{width:100%;padding:28px 20px}
+ .rowbtns{flex-direction:column}.rowbtns .btn48{width:100%}
+ .toast{left:16px;right:16px;bottom:16px;justify-content:space-between}
+ .previewbtn{width:min(300px,90%)}
+ .livecontrols{flex-wrap:wrap}.stage{min-height:280px}
+ .calendar button{height:38px}
+ .labelrow{gap:10px}.labelrow button{font-size:13px;text-align:right}
+}
+@media(max-width:380px){
+ .namegrid{grid-template-columns:1fr}
+ .landact{width:100%;justify-content:space-between}
+ .hero390 h2{font-size:26px}
+ .sidegroup button{padding:0 10px;font-size:13px}
+}
