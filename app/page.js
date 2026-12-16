@@ -84,58 +84,57 @@ function Sidebar({tab,nav,show}){
 
 function Bookings(p){
  if(p.view==='hero')return <div className="bookpage"><Head view={p.view} sw={p.switchView}/>
-  <section className="hero390"><div className="herocopy"><div className="heroeyebrow">GET STARTED • 2 STEPS + OPTIONAL</div>
-   <h2>Get paid for your time</h2><p>Let fans book 1:1 calls with you. Set your hours and prices, share your link, and get paid upfront.</p>
-   <button className="getstarted" onClick={()=>p.switchView('availability')}>Get started →</button></div>
-   <div className="priyacard"><span className="avatar42">PS</span><div><b>Priya Sharma</b><small>30 min call · Tomorrow 11:00 AM</small></div><strong>₹1,500</strong></div>
-   <div className="bookingpreview"><small>Your booking page</small><b>creators.app/aanya</b><span>15 min call <em>₹999</em></span><span>30 min call <em>₹1,799</em></span></div></section>
-  <section className="steps3">{[['1','Set your hours','Choose when you’re available for calls.'],['2','Set your prices','Price 15, 30 and 60 minute calls.'],['3','Share your link','Fans book and pay upfront.']].map(([n,t,b])=><article key={n}><em>{n}</em><h3>{t}</h3><p>{b}</p></article>)}</section></div>;
+  <section className="hero390"><div className="herocopy"><div className="heroeyebrow">BOOKINGS · 1:1 CALLS</div>
+   <h2>Get paid for your time, and let brands come to you</h2><p>Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.</p>
+   <button className="getstarted" onClick={()=>p.switchView('availability')}>Set up bookings ↗</button><div className="herocaption">Takes about 3 minutes. Nothing goes live until you share your link.</div></div>
+   <div className="nikepill">Nike wants a collab call</div><div className="priyacard"><span className="avatar42">PS</span><div><b>Priya Sharma</b><small>Video · 30 min · Thu 6:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button>Decline</button><button className="acc">Accept</button></div></div></section>
+  <section className="stepscard"><div className="stepshead"><span><mark>GET STARTED</mark> · 2 STEPS + 2s OPTIONAL</span><span className="stepsprog">0 of 2 done <i><b/></i></span></div><div className="stepscols"><article><em>1</em><div><h3>Set your hours &amp; prices</h3><p>Pick when people can book you and what each call costs — all on one page.</p><button className="btn48 smallbtn" onClick={()=>p.switchView('availability')}>Set hours &amp; prices</button></div></article><article><em>2</em><div><h3>Let AI take brand calls <span className="optpill">Optional</span></h3><p>Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.</p></div></article></div></section></div>;
  if(p.view==='availability')return <Availability {...p}/>;
  return <Calls {...p}/>}
 
 function Head({view,sw,save,dirty}){
- return <header className="pagehead"><div><h1>{view==='availability'?'Availability & pricing':'Bookings'}</h1>
-  <p>{view==='availability'?'Set when fans can book you and what each call costs.':'Manage fan call requests and upcoming calls.'}</p></div>
-  {view==='availability'?<button className={'savebeige'+(dirty?' dirty':'')} onClick={save}>Save availability</button>:null}
-  <div className="tabs">{view==='availability'?<><button className="on">Availability</button><button onClick={()=>sw('calls')}>Pricing</button></>
-   :<><button className={view==='calls'?'on':''} onClick={()=>sw('calls')}>Calls</button><button onClick={()=>sw('availability')}>Availability</button></>}</div></header>}
+ return <header className="pagehead"><div><h1>{view==='availability'?'Availability':'Bookings'}</h1>
+  <p>{view==='availability'?'Set when people can book you, and what your calls cost.':view==='hero'?'Get booked for 1:1 calls by fans and brands.':'Manage 1:1 call requests from fans and brands, and your upcoming calls.'}</p></div>
+  {view==='availability'?<div className="headright"><span className="tzpill">Asia/Kolkata (IST) ⌄</span><button className={'savebeige'+(dirty?' dirty':'')} onClick={save}>Save availability</button></div>:view==='calls'?<button className="managebtn" onClick={()=>sw('availability')}>Manage availability &amp; Pricing</button>:null}
+  {view!=='hero'&&<div className="tabs">{view==='availability'?<><button className="on">Availability</button><button onClick={()=>sw('calls')}>🏷 Pricing</button></>
+   :<><button className={view==='calls'?'on':''} onClick={()=>sw('calls')}>Calls</button><button onClick={()=>sw('availability')}>Availability</button></>}</div>}</header>}
 
 function Availability(p){
  const upd=(i,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,...patch}:d));
  const updIv=(i,k,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,intervals:d.intervals.map((iv,x)=>x===k?{...iv,...patch}:iv)}:d));
  return <div className="bookpage"><Head view="availability" sw={p.switchView} save={p.save} dirty={p.dirty}/>
- <div className="availgrid"><section className="availleft"><div className="cardhead"><div><h3>Weekly hours</h3><p>Times are in IST (UTC+5:30)</p></div></div>
+ <div className="availgrid"><section className="availleft"><div className="cardhead"><div><h3>Weekly hours</h3><p>Your regular schedule. You can pause, add hours, or block specific days any time.</p></div></div>
   {p.week.map((d,i)=><div className="dayrow" key={d.day}><label className="switch"><input type="checkbox" checked={d.on} onChange={e=>upd(i,{on:e.target.checked,intervals:e.target.checked&&!d.intervals.length?[{s:'10:00 AM',e:'1:00 PM'}]:d.intervals})}/><i/></label>
-   <b className="dayname">{d.day.slice(0,3)}</b>
+   <b className="dayname">{d.day}</b>
    {d.on?<div className="intervals">{d.intervals.map((iv,k)=><div className="interval" key={k}>
      <select value={iv.s} onChange={e=>updIv(i,k,{s:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select><span>–</span>
      <select className={mins(iv.e)<=mins(iv.s)?'bad':''} value={iv.e} onChange={e=>updIv(i,k,{e:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select>
-     <button className="iconbtn" title="Copy hours" onClick={()=>p.setCopyFrom(i)}>⧉</button>
+     <button className="iconbtn" title="Copy hours" onClick={()=>p.setCopyFrom(i)}>Copy</button>
      <button className="iconbtn" title="Remove" onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>🗑</button></div>)}
      <button className="addhours" onClick={()=>upd(i,{intervals:[...d.intervals,{s:'7:00 PM',e:'9:00 PM'}]})}>+ Add hours</button></div>
     :<span className="unavailtxt">Unavailable</span>}</div>)}
   {p.dirty&&<div className="dirtybar"><span>● Unsaved changes</span><button className="textlink" onClick={p.discard}>Discard</button></div>}
  </section>
- <aside className="availright"><section className="sidecard"><h3>Booking rules</h3>
+ <aside className="availright"><section className="sidecard bartercard"><h3>Barter collaborations</h3><p className="muted">Let brands offer products or services instead of cash for a call.</p><div className="rulerow"><span>Available to you — under 10,000 Instagram followers</span></div></section><section className="sidecard rulescard"><h3>Booking rules</h3>
    {[['Minimum notice','2 hours'],['Buffer between calls','15 min'],['Max bookings / day','6']].map(([a,b])=><div className="rulerow" key={a}><span>{a}</span><b>{b}</b></div>)}</section>
-  <section className="sidecard"><h3>Unavailable days</h3>
+  <section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted" style={{marginBottom:14}}>Block days you’re travelling or taking a break.</p><div className="travrow"><span><small>OCT 15–18</small><b>Travelling</b><small>Unavailable all day</small></span><button>×</button></div>
    {p.unavail.map((u,i)=><div className="datechip" key={i}>{u.date}{u.label?' · '+u.label:''}<button onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>✕</button></div>)}
    <button className="btn48 outline full" onClick={()=>p.setShowUn(true)}>+ Add unavailable days</button></section>
-  <div className="linkpill">creator.link/aisha</div></aside></div></div>}
+  </aside></div></div>}
 
 function Calls(p){
  const pending=p.calls.filter(c=>c.status==='pending'),up=p.calls.filter(c=>c.status==='upcoming');
  return <div className="bookpage"><Head view="calls" sw={p.switchView}/>
- <section className="statsrow">{[['Pending requests','3'],['Upcoming calls','5'],['Earnings this month','₹18,450']].map(([a,b])=><article key={a}><span>{a}</span><b>{b}</b></article>)}</section>
- <div className="callsgrid"><div className="callsleft"><h3 className="sectiontitle">Requests</h3>
+ <section className="statsrow">{[['Pending requests','3','+2 from last week'],['Upcoming calls','5','+12 from last week'],['Earnings this month','₹18,450','+8% from last month'],['Profile views','1,240','+12 from last week']].map(([a,b,c])=><article key={a}><span>{a}</span><b>{b}</b><small>{c}</small></article>)}</section>
+ <div className="callsgrid"><div className="callsleft"><div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>2</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
   {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="avatar42">{r.ini}</span>
    <div><b>{r.name}</b><small>{r.service} · {r.when}</small></div><strong>₹{r.price.toLocaleString('en-IN')}</strong></div>
-   <p>“{r.note}”</p><div className="reqfoot"><span>Respond within 22h</span>
+   <p>“{r.note}”</p><div className="reqfoot"><span>◷ Respond in 22h</span>
    <button className="btn48 outline smallbtn" onClick={()=>p.setDrawer(r)}>View details</button>
    <button className="btn48 outline smallbtn" onClick={()=>p.setDecline(r)}>Decline</button>
    <button className="btn48 smallbtn" onClick={()=>p.accept(r)}>Accept</button></div></article>)}
   {p.calls.filter(c=>c.status==='declined').map(r=><div className="declinedrow" key={r.id}>{r.name} · Declined · refunded ₹{r.price.toLocaleString('en-IN')}</div>)}
-  <h3 className="sectiontitle">Upcoming</h3>
+  <h3 className="sectiontitle">Upcoming <em>3</em></h3>
   {up.map(r=><article className="upcoming88" key={r.id}><span className="avatar42">{r.ini}</span><div><b>{r.name}</b><small>{r.service} · {r.when}</small></div>
    <strong>₹{r.price.toLocaleString('en-IN')}</strong><button className="iconbtn">•••</button></article>)}
   <button className="cancelall" onClick={()=>p.show('Cancel all upcoming calls — confirm in full product')}>Cancel all upcoming calls</button></div>
@@ -169,9 +168,9 @@ function Entry(p){
   <input className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)} autoFocus/>
   {err&&<div className="errtxt">{err}</div>}
   <button className="btn48 full" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button>
-  {p.method==='email'&&<div className="socialcol">
+  {p.method==='email'&&<><div className="ordiv"><span>or</span></div><div className="socialcol">
    <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><b className="g">G</b>Sign in with Google</button>
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div>}
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div></>}
  </form>}
 function Apple(){return <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.81 1.1-1.61 1.56-3.17 1.58-3.25-.03-.02-3.04-1.17-3.07-4.59ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>}
 function Pill({p}){return <div className="idpill"><span>{p.identity}</span><button type="button" onClick={()=>p.setModal('entry')}>Edit</button></div>}
@@ -225,16 +224,16 @@ function Profile(p){
  const taken=['admin','creators','support'].includes(f.user);
  const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
  return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required');return}p.setModal('website')}}>
-  <h2 className="authh left">Complete your profile</h2><p className="authsub left">This is how fans will see you.</p>
+  <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
   <div className="avatarpick">{f.photo?<img src={f.photo} alt=""/>:<span>👤</span>}
    <label className="plusbadge">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
   {f.photo&&<button type="button" className="replace" onClick={()=>p.setModal('crop')}>Replace Photo</button>}
   <div className="namegrid"><input className="input54" placeholder="First Name" value={f.first} onChange={e=>set('first',e.target.value)}/>
    <input className="input54" placeholder="Last Name" value={f.last} onChange={e=>set('last',e.target.value)}/></div>
-  <input className={'input54'+(taken?' error':'')} placeholder="Username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/>
+  <input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/>
   {err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
-  <button className="btn48 full purplebtn" disabled={!f.first||!f.last||!f.user||taken}>Continue</button></form>}
+  <button className={'btn48 full'+(f.photo?' purplebtn':'')} disabled={!f.first||!f.last||!f.user||taken}>Continue</button></form>}
 function Crop(p){
  const[zoom,setZoom]=useState(1),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
  return <div><h2 className="authh left">Crop your photo</h2>
@@ -248,16 +247,16 @@ function Crop(p){
   <button className="btn48 savephoto" onClick={()=>{if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'});p.setModal('profile');p.show('Photo saved')}}>Save Photo</button></div></div>}
 function Website(p){
  const s=p.site;
- return <div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
+ return <><h2 className="websitetitle">Here’s your website</h2><p className="websitesub">Preview and customize how fans see you.</p><div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
    <div className="previewbanner"/><div className="previewavatar">{p.profile.photo&&p.profile.photo!=='demo'?<img src={p.profile.photo} alt=""/>:'AK'}</div>
    <b>Maya Chen</b><small>creators.app/{p.profile.user||'aanya'}</small>
-   <span className="previewbtn">Book a 1:1 call</span><span className="previewbtn ghost">Send an enquiry</span></div>
+   <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div><div className="previewsec">Recent</div><div className="previewgrid"><i/><i/><i><b>+3</b></i></div><p className="previewpost">Sunday market haul…</p><div className="liveqa">Live Q&amp;A</div><div className="previewsec">Subscriptions</div><div className="subrow"><span>Community ₹199/mo</span><b>Subscribe</b></div><div className="subrow"><span>Inner Circle ₹599/mo</span><b>Subscribe</b></div></div>
   <div className="siteright"><h2 className="authh left">Make it yours</h2>
    <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
    <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div>
    <ul className="benefits"><li>✓ Your own booking page</li><li>✓ Payments handled for you</li><li>✓ Share one link everywhere</li></ul>
    <button className="btn64 purplebtn full" onClick={()=>p.setBuilding(true)}>Complete Building the Website</button>
-   <button className="btn64 skip full" onClick={()=>p.dash('hero','Welcome — your dashboard is ready')}>Skip to Dashboard</button></div></div>}
+   <button className="btn64 skip full" onClick={()=>p.dash('hero','Welcome — your dashboard is ready')}>Skip to Dashboard</button></div></div></>}
 function Building(p){
  const[pct,setPct]=useState(12);
  useEffect(()=>{if(new URLSearchParams(location.search).get('demo')==='building'){setPct(68);return}
