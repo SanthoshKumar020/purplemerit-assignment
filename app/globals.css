@@ -410,3 +410,15 @@ body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .subrow b{font-size:13px}.modalwebsite .backarrow{top:18px;left:18px}
 .websitetitle{padding-left:28px}.websitesub{padding-left:28px}
 @media(max-width:640px){.websitetitle,.websitesub{padding-left:24px}}
+
+/* Realistic imagery (Unsplash) — layout dimensions unchanged */
+.avatar42{overflow:hidden}.avatar42 img{width:100%;height:100%;object-fit:cover;display:block}
+.imageph{overflow:hidden;padding:0}.imageph img{width:100%;height:100%;object-fit:cover;display:block}
+.logoph{background:none;color:#111827;letter-spacing:-.02em;font-size:16px;font-weight:800;width:auto;place-items:center start}
+.logo72{background:linear-gradient(135deg,#5B2EFF,#8B5CF6);color:#fff;font-weight:800;border:0}
+.yourweb i{overflow:hidden}.yourweb i img{width:100%;height:100%;object-fit:cover;display:block}
+.previewbanner{overflow:hidden}.previewbanner img{width:100%;height:100%;object-fit:cover;display:block}
+.previewgrid i{overflow:hidden;position:relative}.previewgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.previewgrid b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(17,24,39,.45);color:#fff}
+.hero390{background-image:linear-gradient(90deg,rgba(16,17,20,.97) 0%,rgba(16,17,20,.90) 55%,rgba(16,17,20,.55) 100%),url('/images/hero.jpg');background-size:cover;background-position:center}
+@media(max-width:640px){.logoph{width:auto;font-size:14px}}

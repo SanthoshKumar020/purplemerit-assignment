@@ -5,10 +5,11 @@ const TIMES=[];for(let h=0;h<24;h++)for(const m of[0,30])TIMES.push(`${h%12||12}
 const mins=t=>{let[a,b]=t.split(' '),[h,m]=a.split(':').map(Number);if(b==='PM'&&h!==12)h+=12;if(b==='AM'&&h===12)h=0;return h*60+m};
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 const defaultWeek=()=>DAYS.map((day,i)=>({day,on:i<6,intervals:i<5?[{s:'10:00 AM',e:'1:00 PM'},{s:'3:00 PM',e:'6:00 PM'}]:i===5?[{s:'11:00 AM',e:'2:00 PM'}]:[]}));
+const IMG={landing:'/images/landing.jpg',priya:'/images/priya.jpg',kabir:'/images/kabir.jpg',ananya:'/images/ananya.jpg',karina:'/images/karina.jpg',aanya:'/images/aanya.jpg',banner:'/images/banner.jpg',market:'/images/market.jpg',travel:'/images/travel.jpg',food:'/images/food.jpg'};
 const seed=[
-{id:1,name:'Priya Sharma',ini:'PS',service:'30 min call',when:'Tomorrow, 11:00 AM',price:1500,status:'pending',note:'I want feedback on my portfolio and help planning my next 90 days.'},
-{id:2,name:'Kabir Mehta',ini:'KM',service:'15 min call',when:'Today, 4:00 PM',price:999,status:'upcoming',note:'Quick review of my content plan.'},
-{id:3,name:'Ananya Iyer',ini:'AI',service:'30 min call',when:'Tomorrow, 6:30 PM',price:1799,status:'pending',note:'Growing my channel and pricing my first offer.'}];
+{id:1,name:'Priya Sharma',ini:'PS',img:IMG.priya,service:'30 min call',when:'Tomorrow, 11:00 AM',price:1500,status:'pending',note:'I want feedback on my portfolio and help planning my next 90 days.'},
+{id:2,name:'Kabir Mehta',ini:'KM',img:IMG.kabir,service:'15 min call',when:'Today, 4:00 PM',price:999,status:'upcoming',note:'Quick review of my content plan.'},
+{id:3,name:'Ananya Iyer',ini:'AI',img:IMG.ananya,service:'30 min call',when:'Tomorrow, 6:30 PM',price:1799,status:'pending',note:'Growing my channel and pricing my first offer.'}];
 const COLORS=[['Purple','#5B2EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#EF4444']];
 const FONTS=['Geist','Figtree','DM Sans','Urbanist'];
 
@@ -21,7 +22,7 @@ export default function Page(){
  const[calls,setCalls]=useState(seed),[copyFrom,setCopyFrom]=useState(null);
  const[showUn,setShowUn]=useState(false),[unsaved,setUnsaved]=useState(null);
  const[decline,setDecline]=useState(null),[drawer,setDrawer]=useState(null),[live,setLive]=useState(null);
- const[profile,setProfile]=useState({first:'Aanya',last:'Kapoor',user:'aanya',photo:''});
+ const[profile,setProfile]=useState({first:'Aanya',last:'Kapoor',user:'aanya',photo:IMG.aanya});
  const[site,setSite]=useState({color:COLORS[0],font:'Geist'}),[building,setBuilding]=useState(false);
  const dirty=JSON.stringify(week)!==saved||JSON.stringify(unavail)!==savedU;
  const show=m=>{setToast(m);setTimeout(()=>setToast(''),3600)};
@@ -62,7 +63,7 @@ export default function Page(){
  </div>}
 
 function Landing({open,show}){
- return <div className="landing"><header className="landbar"><div className="logoph">LOGO</div>
+ return <div className="landing"><header className="landbar"><div className="logoph">creators.app</div>
   <nav>{['Nav1','Nav2','Nav3','Nav4'].map(x=><a key={x} href="#" onClick={e=>{e.preventDefault();show('Dummy link')}}>{x}</a>)}</nav>
   <div className="landact"><button className="signin" onClick={()=>open('signin')}>Sign In</button><button className="joinbtn" onClick={()=>open('join')}>Join as a Creator</button></div></header>
   <main className="landmain"><div className="eyebrow">PLACEHOLDER EYEBROW TEXT</div>
@@ -70,24 +71,24 @@ function Landing({open,show}){
   <p>Placeholder supporting copy for the dummy landing page. This text stands in for real messaging until content is finalized.</p>
   <div className="landcta"><button className="btn48 landbtn" onClick={()=>open('join')}>Get Started</button>
   <button className="btn48 outline landbtn" onClick={()=>show('Dummy link')}>Learn More</button></div>
-  <div className="imageph">IMAGE PLACEHOLDER</div></main></div>}
+  <div className="imageph"><img src={IMG.landing} alt="Creators collaborating and planning content together"/></div></main></div>}
 
 function Sidebar({tab,nav,show}){
  const groups=[['OVERVIEW',[['⌂','Home'],['▦','Bookings'],['✉','Messages'],['↗','Analytics']]],
  ['MAIN',[['◆','Brands & Work',3],['⚡','DM Automation'],['◷','Scheduling Posts']]],
  ['MORE',[['▣','Wallet & Earnings'],['◉','Learn & Earn']]]];
  return <aside className="sidebar"><div className="sidebrand">Creators.app</div>
-  <div className="yourweb"><span>YOUR WEBSITE</span><button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});show('Link copied — creators.app/aanya')}}><i>AK</i>creators.app/aanya <em>›</em></button></div>
+  <div className="yourweb"><span>YOUR WEBSITE</span><button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});show('Link copied — creators.app/aanya')}}><i><img src={IMG.aanya} alt=""/></i>creators.app/aanya <em>›</em></button></div>
   <nav>{groups.map(([g,items])=><div className="sidegroup" key={g}><div className="grouplabel">{g}</div>
    {items.map(([ic,n,b])=><button key={n} className={tab===n?'on':''} onClick={()=>nav(n)}><span>{ic}</span>{n}{b&&<em className="badge3">{b}</em>}</button>)}</div>)}</nav>
-  <div className="sideuser"><span className="avatar42">KD</span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span>⌄</span></div></aside>}
+  <div className="sideuser"><span className="avatar42"><img src={IMG.karina} alt="Karina Dang"/></span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span>⌄</span></div></aside>}
 
 function Bookings(p){
  if(p.view==='hero')return <div className="bookpage"><Head view={p.view} sw={p.switchView}/>
   <section className="hero390"><div className="herocopy"><div className="heroeyebrow">BOOKINGS · 1:1 CALLS</div>
    <h2>Get paid for your time, and let brands come to you</h2><p>Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.</p>
    <button className="getstarted" onClick={()=>p.switchView('availability')}>Set up bookings ↗</button><div className="herocaption">Takes about 3 minutes. Nothing goes live until you share your link.</div></div>
-   <div className="nikepill">Nike wants a collab call</div><div className="priyacard"><span className="avatar42">PS</span><div><b>Priya Sharma</b><small>Video · 30 min · Thu 6:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button>Decline</button><button className="acc">Accept</button></div></div></section>
+   <div className="nikepill">Nike wants a collab call</div><div className="priyacard"><span className="avatar42"><img src={IMG.priya} alt="Priya Sharma"/></span><div><b>Priya Sharma</b><small>Video · 30 min · Thu 6:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button>Decline</button><button className="acc">Accept</button></div></div></section>
   <section className="stepscard"><div className="stepshead"><span><mark>GET STARTED</mark> · 2 STEPS + 2s OPTIONAL</span><span className="stepsprog">0 of 2 done <i><b/></i></span></div><div className="stepscols"><article><em>1</em><div><h3>Set your hours &amp; prices</h3><p>Pick when people can book you and what each call costs — all on one page.</p><button className="btn48 smallbtn" onClick={()=>p.switchView('availability')}>Set hours &amp; prices</button></div></article><article><em>2</em><div><h3>Let AI take brand calls <span className="optpill">Optional</span></h3><p>Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.</p></div></article></div></section></div>;
  if(p.view==='availability')return <Availability {...p}/>;
  return <Calls {...p}/>}
@@ -127,7 +128,7 @@ function Calls(p){
  return <div className="bookpage"><Head view="calls" sw={p.switchView}/>
  <section className="statsrow">{[['Pending requests','3','+2 from last week'],['Upcoming calls','5','+12 from last week'],['Earnings this month','₹18,450','+8% from last month'],['Profile views','1,240','+12 from last week']].map(([a,b,c])=><article key={a}><span>{a}</span><b>{b}</b><small>{c}</small></article>)}</section>
  <div className="callsgrid"><div className="callsleft"><div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>2</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
-  {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="avatar42">{r.ini}</span>
+  {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="avatar42"><img src={r.img} alt={r.name}/></span>
    <div><b>{r.name}</b><small>{r.service} · {r.when}</small></div><strong>₹{r.price.toLocaleString('en-IN')}</strong></div>
    <p>“{r.note}”</p><div className="reqfoot"><span>◷ Respond in 22h</span>
    <button className="btn48 outline smallbtn" onClick={()=>p.setDrawer(r)}>View details</button>
@@ -135,11 +136,11 @@ function Calls(p){
    <button className="btn48 smallbtn" onClick={()=>p.accept(r)}>Accept</button></div></article>)}
   {p.calls.filter(c=>c.status==='declined').map(r=><div className="declinedrow" key={r.id}>{r.name} · Declined · refunded ₹{r.price.toLocaleString('en-IN')}</div>)}
   <h3 className="sectiontitle">Upcoming <em>3</em></h3>
-  {up.map(r=><article className="upcoming88" key={r.id}><span className="avatar42">{r.ini}</span><div><b>{r.name}</b><small>{r.service} · {r.when}</small></div>
+  {up.map(r=><article className="upcoming88" key={r.id}><span className="avatar42"><img src={r.img} alt={r.name}/></span><div><b>{r.name}</b><small>{r.service} · {r.when}</small></div>
    <strong>₹{r.price.toLocaleString('en-IN')}</strong><button className="iconbtn">•••</button></article>)}
   <button className="cancelall" onClick={()=>p.show('Cancel all upcoming calls — confirm in full product')}>Cancel all upcoming calls</button></div>
  <aside className="nextcall"><span className="livepill">● Live now</span><h3>Next call</h3>
-  <div className="nextperson"><span className="avatar42 light">KM</span><div><b>Kabir Mehta</b><small>15 min call · Started 2 min ago</small></div></div>
+  <div className="nextperson"><span className="avatar42 light"><img src={IMG.kabir} alt="Kabir Mehta"/></span><div><b>Kabir Mehta</b><small>15 min call · Started 2 min ago</small></div></div>
   <p>Kabir is waiting for you.</p><button className="joinnow" onClick={()=>p.setLive(p.calls[1])}>Join now</button>
   <button className="viewdetails" onClick={()=>p.setDrawer(p.calls[1])}>View details</button></aside></div></div>}
 
@@ -160,7 +161,7 @@ function Entry(p){
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
   setErr('');p.setModal(p.method==='phone'?'otp':p.mode==='signin'||v==='aanya@example.com'?'password':'create-password')};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
- return <form onSubmit={submit}><div className="logo72">◍</div><h2 className="authh">Welcome to Creators.app</h2>
+ return <form onSubmit={submit}><div className="logo72">C</div><h2 className="authh">Welcome to Creators.app</h2>
   <p className="authsub">Please sign in or sign up below.</p>
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
    <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity(p.method==='email'?'+91 98765 43210':'aanya@example.com');setErr('')}}>
@@ -225,7 +226,7 @@ function Profile(p){
  const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
  return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required');return}p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
-  <div className="avatarpick">{f.photo?<img src={f.photo} alt=""/>:<span>👤</span>}
+  <div className="avatarpick">{f.photo?<img src={f.photo} alt="Profile photo"/>:<img src={IMG.aanya} alt="Profile photo"/>}
    <label className="plusbadge">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
   {f.photo&&<button type="button" className="replace" onClick={()=>p.setModal('crop')}>Replace Photo</button>}
   <div className="namegrid"><input className="input54" placeholder="First Name" value={f.first} onChange={e=>set('first',e.target.value)}/>
@@ -240,7 +241,7 @@ function Crop(p){
   <p className="authsub left">For best results, use a PNG or JPG image at least 300 × 300px.</p>
   <div className="croparea" onPointerDown={e=>{drag.current={x:e.clientX-pos.x,y:e.clientY-pos.y};e.target.setPointerCapture(e.pointerId)}}
    onPointerMove={e=>drag.current&&setPos({x:e.clientX-drag.current.x,y:e.clientY-drag.current.y})} onPointerUp={()=>drag.current=null}>
-   {p.profile.photo?<img src={p.profile.photo} alt="" draggable={false} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>:<span className="cropplaceholder">👤</span>}
+   {p.profile.photo?<img src={p.profile.photo} alt="" draggable={false} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>:<img src={IMG.aanya} alt="Profile photo"/>}
    <div className="cropring"/></div>
   <div className="zoomrow"><span>− 🔍</span><input type="range" min="1" max="2.5" step=".05" value={zoom} onChange={e=>setZoom(+e.target.value)}/><span>🔍 +</span></div>
   <div className="croprow"><button className="textlink" onClick={()=>p.setModal('profile')}>Cancel</button>
@@ -248,9 +249,9 @@ function Crop(p){
 function Website(p){
  const s=p.site;
  return <><h2 className="websitetitle">Here’s your website</h2><p className="websitesub">Preview and customize how fans see you.</p><div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
-   <div className="previewbanner"/><div className="previewavatar">{p.profile.photo&&p.profile.photo!=='demo'?<img src={p.profile.photo} alt=""/>:'AK'}</div>
+   <div className="previewbanner"><img src={IMG.banner} alt="Creator event banner"/></div><div className="previewavatar">{p.profile.photo&&p.profile.photo!=='demo'?<img src={p.profile.photo} alt=""/>:<img src={IMG.aanya} alt="Aanya Kapoor"/>}</div>
    <b>Maya Chen</b><small>creators.app/{p.profile.user||'aanya'}</small>
-   <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div><div className="previewsec">Recent</div><div className="previewgrid"><i/><i/><i><b>+3</b></i></div><p className="previewpost">Sunday market haul…</p><div className="liveqa">Live Q&amp;A</div><div className="previewsec">Subscriptions</div><div className="subrow"><span>Community ₹199/mo</span><b>Subscribe</b></div><div className="subrow"><span>Inner Circle ₹599/mo</span><b>Subscribe</b></div></div>
+   <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div><div className="previewsec">Recent</div><div className="previewgrid"><i><img src={IMG.market} alt="Sunday market haul"/></i><i><img src={IMG.travel} alt="Travel post"/></i><i><img src={IMG.food} alt="Food post"/><b>+3</b></i></div><p className="previewpost">Sunday market haul…</p><div className="liveqa">Live Q&amp;A</div><div className="previewsec">Subscriptions</div><div className="subrow"><span>Community ₹199/mo</span><b>Subscribe</b></div><div className="subrow"><span>Inner Circle ₹599/mo</span><b>Subscribe</b></div></div>
   <div className="siteright"><h2 className="authh left">Make it yours</h2>
    <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
    <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div>
@@ -302,7 +303,7 @@ function DeclineModal({req,close,confirm}){
   <button className="btn48 danger" onClick={confirm}>Decline request</button></div></div></div>}
 function Drawer({req,close,accept,decline}){
  return <div className="overlay drawerbg" onClick={close}><aside className="drawer500" onClick={e=>e.stopPropagation()}>
-  <button className="xbtn" onClick={close}>✕</button><span className="avatar42 big">{req.ini}</span>
+  <button className="xbtn" onClick={close}>✕</button><span className="avatar42 big"><img src={req.img} alt={req.name}/></span>
   <h2>{req.name}</h2><p className="muted">{req.service} · {req.when} IST</p>
   <div className="drawerrows"><div><span>Price paid</span><b>₹{req.price.toLocaleString('en-IN')}</b></div>
   <div><span>Status</span><b>{req.status}</b></div></div>
@@ -314,7 +315,7 @@ function LiveCall({req,close,show}){
  useEffect(()=>{const t=setInterval(()=>setSecs(s=>s+1),1000);return()=>clearInterval(t)},[]);
  return <div className="overlay dark"><div className="livemodal"><div className="livehead"><span className="livedot">● LIVE</span>
   <b>{req.service} with {req.name}</b><span>{String(Math.floor(secs/60)).padStart(2,'0')}:{String(secs%60).padStart(2,'0')}</span></div>
-  <div className="stage"><span className="avatar42 huge">{req.ini}</span><b>{req.name}</b><small>{cam?'Camera on':'Camera off'} · {muted?'You are muted':'You are unmuted'}</small></div>
+  <div className="stage"><span className="avatar42 huge"><img src={req.img} alt={req.name}/></span><b>{req.name}</b><small>{cam?'Camera on':'Camera off'} · {muted?'You are muted':'You are unmuted'}</small></div>
   <div className="livecontrols"><button onClick={()=>setMuted(!muted)}>{muted?'Unmute':'Mute'}</button>
   <button onClick={()=>setCam(!cam)}>{cam?'Camera off':'Camera on'}</button>
   <button className="end" onClick={()=>{close();show('Call ended')}}>End call</button></div></div></div>}
