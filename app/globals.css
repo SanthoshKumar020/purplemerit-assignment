@@ -422,3 +422,16 @@ body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .previewgrid b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(17,24,39,.45);color:#fff}
 .hero390{background-image:linear-gradient(90deg,rgba(16,17,20,.97) 0%,rgba(16,17,20,.90) 55%,rgba(16,17,20,.55) 100%),url('/images/hero.jpg');background-size:cover;background-position:center}
 @media(max-width:640px){.logoph{width:auto;font-size:14px}}
+
+/* Mobile availability fix (17 Dec loop): day label on its own row,
+   intervals full-width below; timezone pill never wraps */
+@media(max-width:640px){
+ .headright{flex-wrap:nowrap}
+ .tzpill{white-space:nowrap;padding:0 10px;font-size:12px;min-width:0}
+ .savebeige{white-space:nowrap;padding:0 12px}
+ .dayrow{align-items:center}
+ .intervals{flex:none;width:100%;flex-direction:column;align-items:stretch;gap:8px}
+ .interval{flex-wrap:nowrap}
+ .interval select{flex:1;min-width:0}
+ .addhours{align-self:flex-start}
+}
