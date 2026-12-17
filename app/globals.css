@@ -458,3 +458,11 @@ body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 @media(max-width:640px){
  .reqfoot .smallbtn{white-space:nowrap;padding:0 6px;font-size:12.5px;height:40px}
 }
+
+/* Loop 17 Dec 08:40 fixes: keyboard focus was invisible on most
+   controls (only text inputs had a focus style); icon buttons
+   (trash, copy, •••) were 19-26px touch targets on mobile */
+button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid #5B2EFF;outline-offset:2px}
+@media(max-width:768px){
+ .iconbtn{min-width:32px;min-height:32px}
+}

@@ -108,18 +108,18 @@ function Availability(p){
   {p.week.map((d,i)=><div className="dayrow" key={d.day}><label className="switch"><input type="checkbox" checked={d.on} onChange={e=>upd(i,{on:e.target.checked,intervals:e.target.checked&&!d.intervals.length?[{s:'10:00 AM',e:'1:00 PM'}]:d.intervals})}/><i/></label>
    <b className="dayname">{d.day}</b>
    {d.on?<div className="intervals">{d.intervals.map((iv,k)=><div className="interval" key={k}>
-     <select value={iv.s} onChange={e=>updIv(i,k,{s:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select><span>–</span>
-     <select className={mins(iv.e)<=mins(iv.s)?'bad':''} value={iv.e} onChange={e=>updIv(i,k,{e:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select>
-     <button className="iconbtn" title="Copy hours" onClick={()=>p.setCopyFrom(i)}>Copy</button>
-     <button className="iconbtn" title="Remove" onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>🗑</button></div>)}
+     <select aria-label={`${d.day} start time`} value={iv.s} onChange={e=>updIv(i,k,{s:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select><span>–</span>
+     <select aria-label={`${d.day} end time`} className={mins(iv.e)<=mins(iv.s)?'bad':''} value={iv.e} onChange={e=>updIv(i,k,{e:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select>
+     <button className="iconbtn" title="Copy hours" aria-label={`Copy ${d.day} hours`} onClick={()=>p.setCopyFrom(i)}>Copy</button>
+     <button className="iconbtn" title="Remove" aria-label={`Remove ${d.day} hours`} onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>🗑</button></div>)}
      <button className="addhours" onClick={()=>upd(i,{intervals:[...d.intervals,{s:'7:00 PM',e:'9:00 PM'}]})}>+ Add hours</button></div>
     :<span className="unavailtxt">Unavailable</span>}</div>)}
   {p.dirty&&<div className="dirtybar"><span>● Unsaved changes</span><button className="textlink" onClick={p.discard}>Discard</button></div>}
  </section>
  <aside className="availright"><section className="sidecard bartercard"><h3>Barter collaborations</h3><p className="muted">Let brands offer products or services instead of cash for a call.</p><div className="rulerow"><span>Available to you — under 10,000 Instagram followers</span></div></section><section className="sidecard rulescard"><h3>Booking rules</h3>
    {[['Minimum notice','2 hours'],['Buffer between calls','15 min'],['Max bookings / day','6']].map(([a,b])=><div className="rulerow" key={a}><span>{a}</span><b>{b}</b></div>)}</section>
-  <section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted" style={{marginBottom:14}}>Block days you’re travelling or taking a break.</p><div className="travrow"><span><small>OCT 15–18</small><b>Travelling</b><small>Unavailable all day</small></span><button>×</button></div>
-   {p.unavail.map((u,i)=><div className="datechip" key={i}>{u.date}{u.label?' · '+u.label:''}<button onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>✕</button></div>)}
+  <section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted" style={{marginBottom:14}}>Block days you’re travelling or taking a break.</p><div className="travrow"><span><small>OCT 15–18</small><b>Travelling</b><small>Unavailable all day</small></span><button aria-label="Remove Travelling unavailable days" title="Remove">×</button></div>
+   {p.unavail.map((u,i)=><div className="datechip" key={i}>{u.date}{u.label?' · '+u.label:''}<button aria-label={`Remove ${u.date}`} title="Remove" onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>✕</button></div>)}
    <button className="btn48 outline full" onClick={()=>p.setShowUn(true)}>+ Add unavailable days</button></section>
   </aside></div></div>}
 
@@ -137,7 +137,7 @@ function Calls(p){
   {p.calls.filter(c=>c.status==='declined').map(r=><div className="declinedrow" key={r.id}>{r.name} · Declined · refunded ₹{r.price.toLocaleString('en-IN')}</div>)}
   <h3 className="sectiontitle">Upcoming <em>3</em></h3>
   {up.map(r=><article className="upcoming88" key={r.id}><span className="avatar42"><img src={r.img} alt={r.name}/></span><div><b>{r.name}</b><small>{r.service} · {r.when}</small></div>
-   <strong>₹{r.price.toLocaleString('en-IN')}</strong><button className="iconbtn">•••</button></article>)}
+   <strong>₹{r.price.toLocaleString('en-IN')}</strong><button className="iconbtn" aria-label={`More options for ${r.name}`} title="More options">•••</button></article>)}
   <button className="cancelall" onClick={()=>p.show('Cancel all upcoming calls — confirm in full product')}>Cancel all upcoming calls</button></div>
  <aside className="nextcall"><span className="livepill">● Live now</span><h3>Next call</h3>
   <div className="nextperson"><span className="avatar42 light"><img src={IMG.kabir} alt="Kabir Mehta"/></span><div><b>Kabir Mehta</b><small>15 min call · Started 2 min ago</small></div></div>
@@ -148,7 +148,7 @@ function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
  const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='password'?'modal560 pass455':'modal560 creator600';
  return <div className="overlay authoverlay" onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
-  {back&&!p.building&&<button className="backarrow" onClick={()=>p.setModal(back)}>←</button>}
+  {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
   :p.modal==='otp'?<Otp {...p}/>:p.modal==='profile'?<Profile {...p}/>:p.modal==='crop'?<Crop {...p}/>:<Website {...p}/>}
@@ -166,7 +166,7 @@ function Entry(p){
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
    <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity(p.method==='email'?'+91 98765 43210':'aanya@example.com');setErr('')}}>
    {p.method==='email'?'☎ Use Mobile Number':'✉ Use Email'}</button></div>
-  <input className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)} autoFocus/>
+  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)} autoFocus/>
   {err&&<div className="errtxt">{err}</div>}
   <button className="btn48 full" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button>
   {p.method==='email'&&<><div className="ordiv"><span>or</span></div><div className="socialcol">
@@ -179,8 +179,8 @@ function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
  return <form onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.dash('hero','Welcome back, Aanya')}}>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
-  <div className={'pwwrap'+(err?' error':'')}><input type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
-  <button type="button" onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
+  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
+  <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
   {err&&<div className="errtxt">{err}</div>}
   <div className="forgotrow"><button type="button" className="textlink" onClick={()=>p.setModal('reset')}>Forgot password?</button></div>
   <button className="btn48 full" disabled={!pw}>Log In</button></form>}
@@ -190,8 +190,8 @@ function CreatePw(p){
  const err=pw&&!ok;
  return <form onSubmit={e=>{e.preventDefault();if(ok)p.setModal('otp')}}><Pill p={p}/>
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
-  <div className={'pwwrap'+(err?' error':'')}><input type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
-  <button type="button" onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
+  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
+  <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
   {err?<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>
   :<div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>}
   <button className="btn48 full" disabled={!ok}>Create Account</button></form>}
@@ -303,7 +303,7 @@ function DeclineModal({req,close,confirm}){
   <button className="btn48 danger" onClick={confirm}>Decline request</button></div></div></div>}
 function Drawer({req,close,accept,decline}){
  return <div className="overlay drawerbg" onClick={close}><aside className="drawer500" onClick={e=>e.stopPropagation()}>
-  <button className="xbtn" onClick={close}>✕</button><span className="avatar42 big"><img src={req.img} alt={req.name}/></span>
+  <button className="xbtn" aria-label="Close details" title="Close" onClick={close}>✕</button><span className="avatar42 big"><img src={req.img} alt={req.name}/></span>
   <h2>{req.name}</h2><p className="muted">{req.service} · {req.when} IST</p>
   <div className="drawerrows"><div><span>Price paid</span><b>₹{req.price.toLocaleString('en-IN')}</b></div>
   <div><span>Status</span><b>{req.status}</b></div></div>
