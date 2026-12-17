@@ -435,3 +435,16 @@ body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
  .interval select{flex:1;min-width:0}
  .addhours{align-self:flex-start}
 }
+
+/* Loop 17 Dec 06:40 fixes: Sunday row clipped by fixed 599px card,
+   Priya card clipped by fixed 390px hero at tablet, modal/drawer
+   buttons squashed to 24px by flex:1 in column direction */
+.availleft{height:auto;min-height:599px;overflow:visible}
+@media(max-width:1024px){
+ .availleft{min-height:0}
+ .hero390{height:auto}
+ .priyacard,.bookingpreview{width:100%}
+}
+@media(max-width:640px){
+ .rowbtns .btn48{flex:none;height:48px;width:100%}
+}
