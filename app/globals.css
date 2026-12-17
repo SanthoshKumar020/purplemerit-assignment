@@ -448,3 +448,13 @@ body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 @media(max-width:640px){
  .rowbtns .btn48{flex:none;height:48px;width:100%}
 }
+
+/* Loop 17 Dec 07:40 fixes: Next-call card fixed 340px clipped at
+   320px phones (later polish layer overrode the width:100% rule);
+   mobile "View details" wrapped to two lines, taller than
+   Decline/Accept beside it */
+.nextcall{max-width:100%}
+@media(max-width:1024px){.nextcall{width:100%}}
+@media(max-width:640px){
+ .reqfoot .smallbtn{white-space:nowrap;padding:0 6px;font-size:12.5px;height:40px}
+}
