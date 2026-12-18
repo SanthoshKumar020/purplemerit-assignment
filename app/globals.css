@@ -1442,3 +1442,29 @@ body{background:#fff;color:#18171D}
 .cropcard .croparea img{width:330px;height:330px}
 .cropcard .zoomrow,.cropcard .croprow{width:330px}
 .cropcard .authsub{max-width:380px}
+
+/* Mobile top-bar fix 18dec: desktop-mode phones (~980px) too */
+@media(max-width:1100px){
+ .dash{flex-direction:column;min-height:0}
+ .sidebar{width:100%;min-height:0;height:auto;padding:14px 18px;border-right:0;border-bottom:1px solid #E3E4EA;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px}
+ .sidebrand{flex:none}
+ .yourweb{display:none}
+ .sidebar nav{flex:1 1 100%;order:3;display:flex;gap:6px;overflow-x:auto;margin:4px 0 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+ .sidegroup{margin:0;display:flex;gap:6px;flex:none}
+ .grouplabel{display:none}
+ .sidegroup button{width:auto;height:38px;white-space:nowrap;margin:0;padding:0 12px}
+ .sideuser{margin:0 0 0 auto;padding:6px 10px;flex:none}
+ .sideuser small{display:none}
+ .sidechevs{display:none}
+ .main1100{width:100%;padding:26px 20px 52px}
+ .hero390{height:auto}
+ .stepscols{grid-template-columns:1fr}
+ .stepscols article+article{border-left:0;border-top:1px solid #ECECF0}
+ .headright{position:static;margin-top:16px;flex-wrap:wrap}
+}
+@media(max-width:640px){
+ .hero390{padding:32px 22px}
+ .priyacard{position:relative;right:auto;top:auto;margin-top:24px;width:100%;transform:none}
+ .nikepill{position:relative;right:auto;top:auto;margin-top:14px;display:inline-flex}
+ .sideuser b{font-size:12.5px}
+}
