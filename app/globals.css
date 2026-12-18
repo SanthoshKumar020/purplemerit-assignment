@@ -1425,3 +1425,20 @@ body{background:#fff;color:#18171D}
 .historyrow b{color:#18171D}.historyrow small{color:#5F5F69;display:block}
 .paidpill{margin-left:auto;background:#E7F6EE;color:#2E9260;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
 @media(max-width:640px){.phonewrap{width:100%}}
+
+/* Frame-by-frame audit fixes 18 Dec */
+.faceavatar{width:36px;height:36px;min-width:36px;flex:0 0 36px}
+.sectiontitle em{background:#ECECF0;color:#5F5F69;font-style:normal;border-radius:999px;padding:2px 8px;font-size:11px;vertical-align:2px}
+.imageph{color:#8A8A94}
+.cropcard{padding-top:36px;padding-bottom:36px}
+.cropcard .croparea{margin-top:16px}
+.cropcard .zoomrow{margin-top:14px}
+.cropcard .croprow{margin-top:14px}
+.highlights i{width:28px;height:28px}
+.highlights div{gap:6px}
+.sitepreview{scrollbar-width:none}
+.sitepreview::-webkit-scrollbar{display:none}
+.cropcard .croparea{width:330px;height:330px}
+.cropcard .croparea img{width:330px;height:330px}
+.cropcard .zoomrow,.cropcard .croprow{width:330px}
+.cropcard .authsub{max-width:380px}

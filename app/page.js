@@ -320,8 +320,8 @@ function Otp(p){
   <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'?p.setModal(p.otpNext==='website'?'website':'profile'):setErr("⚠ That code didn't match. Try again.")}>Verify</button>
   <p className="demo">Demo code: 123456</p></div>}
 function Profile(p){
- const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState(''),[photoErr,setPhotoErr]=useState('');
- const taken=['aanya','maya','admin','creators','support'].includes(f.user);
+ const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState(''),[photoErr,setPhotoErr]=useState(''),[userTouched,setUserTouched]=useState(false);
+ const taken=userTouched&&['aanya','maya','admin','creators','support'].includes(f.user);
  const fieldsFilled=f.first.trim()&&f.last.trim()&&f.user.trim()&&!taken;
  const fn=f.first.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||f.user,ln=f.last.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
  const chips=fn?[`${fn}.${ln||'creator'}`,`${fn}_${ln?ln[0]:'x'}`,`its${fn}`]:[];
@@ -336,7 +336,7 @@ function Profile(p){
   {f.photo&&f.photo!=='demo'&&<label className="replacephoto">Replace Photo<input type="file" hidden onChange={photo}/></label>}
   <div className="namegrid"><label className="fieldlabel">First Name<input className="input54" placeholder="First name" value={f.first} onChange={e=>set('first',e.target.value)}/></label>
    <label className="fieldlabel">Last Name<input className="input54" placeholder="Last name" value={f.last} onChange={e=>set('last',e.target.value)}/></label></div>
-  <label className="fieldlabel usernamefield">Username<input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/></label>
+  <label className="fieldlabel usernamefield">Username<input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>{setUserTouched(true);set('user',e.target.value.toLowerCase().replace(/\s/g,''))}}/></label>
   {taken?<><div className="errtxt">⚠ This username is already taken. Try:</div>
    <div className="userchips">{chips.map(c=><button type="button" key={c} onClick={()=>set('user',c)}>{c}</button>)}</div></>:err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
