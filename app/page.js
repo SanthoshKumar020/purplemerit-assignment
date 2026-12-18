@@ -159,8 +159,8 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':'modal560 pass455';
- return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset-sent')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
+ return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset'||p.modal==='reset-sent')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
@@ -214,13 +214,9 @@ function CreatePw(p){
   <div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>
   {err&&<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>}
   <button className="btn48 full" disabled={!ok}>Create Account</button></form>}
-function Reset(p){
- const[email,setEmail]=useState('');
- return <form onSubmit={e=>{e.preventDefault();if(emailOk(email)){p.setIdentity(email);p.setModal('reset-sent')}}}>
-  <h2 className="authh left">Reset your password</h2><p className="authsub left">Enter the email linked to your account and we’ll send you a reset link.</p>
-  <label className="flabel">Email</label><input className="input54" placeholder="you@email.com" value={email} onChange={e=>setEmail(e.target.value)} autoFocus/>
-  <button className="btn48 full" disabled={!emailOk(email)}>Send reset link</button>
-  <button type="button" className="textlink centerlink" onClick={()=>p.setModal('password')}>Back to Log In</button></form>}
+function Reset(p){return <div className="passform"><Pill p={p}/><h2 className="authh left">Reset your password</h2>
+ <p className="authsub left">We’ll send a reset link to the email above.</p>
+ <button className="btn48 full" onClick={()=>p.setModal('reset-sent')}>Send Reset Link</button></div>}
 function ResetSent(p){return <div className="passform"><Pill p={p}/><h2 className="authh left">Check your inbox</h2>
  <p className="authsub left">We’ve sent a password reset link to {p.identity}.</p>
  <button className="btn48 full" onClick={()=>p.setModal('password')}>Back to Log In</button>

@@ -717,3 +717,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .inboxcard .authsub{margin-bottom:0}
 .inboxcard .resend{text-align:left;margin:16px 0 0;font-size:14px;line-height:20px;color:#77736B}
 .inboxcard .resend .textlink{color:inherit;font-weight:400;padding:0}
+
+/* 3b-recovery-1 — Reset Password (Request) ACC-006: exact Figma 560x346, user PNG 18 Dec */
+.resetcard{min-height:346px}
+.resetcard .authsub{margin-bottom:0}
