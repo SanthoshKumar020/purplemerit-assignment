@@ -466,3 +466,63 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 @media(max-width:768px){
  .iconbtn{min-width:32px;min-height:32px}
 }
+
+/* ===== Audit 18 Dec: Figma discrepancy fixes ===== */
+.sidebrand{font-size:16px;padding-bottom:18px}
+.sidegroup button{height:36px;font-size:13.5px}
+.sideuser small{max-width:none;font-size:10.5px;letter-spacing:-.02em}
+.backlink{background:none;border:0;color:#7A7F8A;font-size:13px;font-weight:600;padding:0;margin-bottom:10px;display:block}
+.hoursnote{background:#F4F5F1;border-radius:10px;padding:14px;font-size:12px;line-height:17px;color:#55524B;margin-top:16px}
+.copybtn{background:none;border:0;color:#7A7F8A;font-size:13px;font-weight:600;margin-left:auto;padding:6px}
+.rulepill{background:#F2F3EF;border-radius:8px;padding:5px 10px;font-size:13px}
+.resetlink{background:none;border:0;font-weight:600;font-size:13px;color:#353241;padding:12px 0 0}
+.reqprice{margin-left:auto;text-align:right}.reqprice strong{font-size:16px;display:block}
+.reqprice span{background:#FFF3D6;color:#B7791F;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;display:inline-block;margin-top:6px}
+.reqdate{font-size:13px;font-weight:500;margin-top:14px}
+.request184{height:auto;min-height:184px}
+.notepill{background:#F2F3EF;border-radius:8px;padding:8px 12px;font-size:12px!important;color:#353241!important;margin:10px 0 14px!important}
+.reqfoot{justify-content:flex-end}.viewlink{background:none;border:0;font-weight:600;font-size:13px;color:#353241;padding:6px}
+.dateblock{width:56px;height:56px;border-radius:12px;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.dateblock small{color:#C9CAD1!important;font-size:10px;margin:0!important}.dateblock b{font-size:15px}
+.startsin{margin-left:auto;font-size:12px;color:#7A7F8A;white-space:nowrap}
+.callsright{width:340px;flex:none;display:flex;flex-direction:column;gap:20px;max-width:100%}
+.notifycard{background:#fff;border:1px solid #E7E7E0;border-radius:14px;box-shadow:0 12px 32px rgba(53,50,65,.14);padding:16px;display:flex;gap:10px;align-items:center}
+.notifycard b{font-size:14px;display:block}.notifycard small{color:#7A7F8A;font-size:12px}
+.notifycard>button{background:#111827;color:#fff;border:0;border-radius:9px;height:36px;padding:0 16px;font-weight:600;margin-left:auto}
+.notifycard .notifyx{background:none;color:#7A7F8A;padding:0 4px}
+.aicard p{font-size:13px;line-height:19px;margin-bottom:10px}
+.linkrow{display:flex;align-items:center;background:#F2F3EF;border-radius:10px;height:40px;padding:0 6px 0 14px;margin-bottom:12px;font-size:13px;font-weight:500}
+.linkrow button{margin-left:auto;background:#fff;border:1px solid #E7E7E0;border-radius:8px;height:30px;padding:0 14px;font-weight:600;font-size:12px}
+.modal374{width:440px;padding:33px}.croparea{width:374px;height:374px}.croparea img{width:374px;height:374px}
+.savephoto{width:206px}
+.previewhead{align-self:stretch;display:flex;align-items:center;gap:14px;padding:14px 20px;font-size:13px;font-weight:600}
+.previewhead b{background:var(--theme);color:#fff;border-radius:6px;padding:5px 16px;margin-left:auto}
+.previewpinned{align-self:flex-start;margin:0 24px;font-size:11px;color:#9AA0AE}
+.textlink{text-decoration:none}.replace{text-decoration:underline}
+.resend.left{text-align:center}
+.reasonchips{display:flex;flex-wrap:wrap;gap:8px}
+.reasonchips button{height:36px;border-radius:999px;padding:0 14px;border:1px solid #E7E7E0;background:#fff;font-size:13px;font-weight:500}
+.reasonchips button.on{background:#111827;color:#fff;border-color:#111827}
+.charcount{text-align:right;font-size:11px;color:#9AA0AE;margin-top:6px}
+.refundnote{background:#F4F5F1;color:#353241}
+.declinemodal textarea{margin-top:0}
+.drawerpills{display:flex;gap:8px;margin-top:14px}
+.drawerpills span{background:#F2F3EF;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:600}
+.drawerpills .amber{background:#FFF3D6;color:#B7791F}
+.drawerrows div{flex-direction:column;gap:3px}
+.drawerrows span{font-size:11px}.drawerrows b{font-size:14px}.drawerrows small{color:#7A7F8A;font-size:12px;line-height:17px}
+.calendar button{border-radius:10px;height:40px}
+.calendar button.range{background:#ECEDE8}.calendar button:disabled{color:#C9CAD1;cursor:not-allowed}
+.rangetxt{font-size:12px;color:#7A7F8A;margin-top:10px;text-align:center}
+.copymodal,.unmodal{width:520px}.unsaved{width:480px}
+.copymodal .rowbtns,.unmodal .rowbtns{justify-content:flex-end}.copymodal .rowbtns .btn48,.unmodal .rowbtns .btn48{flex:none;height:44px}
+.unmodal .input54{width:100%}
+@media(max-width:1024px){.callsright{width:100%}}
+@media(max-width:640px){
+ .modal374{width:100%;padding:28px 20px}.croparea{width:min(374px,100%);height:auto;aspect-ratio:1}.croparea img{width:100%;height:100%}
+ .copymodal,.unmodal,.unsaved{width:100%}
+ .reqprice span{white-space:nowrap}.startsin{display:none}
+ .dateblock{width:48px;height:48px}
+}
+.pagehead:has(.backlink){min-height:104px}.pagehead:has(.backlink) .tabs{top:104px}
+@media(max-width:640px){.pagehead:has(.backlink){min-height:0}.pagehead:has(.backlink) .tabs{position:static}}

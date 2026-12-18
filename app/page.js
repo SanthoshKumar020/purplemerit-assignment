@@ -7,28 +7,29 @@ const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 const defaultWeek=()=>DAYS.map((day,i)=>({day,on:i<6,intervals:i<5?[{s:'10:00 AM',e:'1:00 PM'},{s:'3:00 PM',e:'6:00 PM'}]:i===5?[{s:'11:00 AM',e:'2:00 PM'}]:[]}));
 const IMG={landing:'/images/landing.jpg',priya:'/images/priya.jpg',kabir:'/images/kabir.jpg',ananya:'/images/ananya.jpg',karina:'/images/karina.jpg',aanya:'/images/aanya.jpg',banner:'/images/banner.jpg',market:'/images/market.jpg',travel:'/images/travel.jpg',food:'/images/food.jpg'};
 const seed=[
-{id:1,name:'Priya Sharma',ini:'PS',img:IMG.priya,service:'30 min call',when:'Tomorrow, 11:00 AM',price:1500,status:'pending',note:'I want feedback on my portfolio and help planning my next 90 days.'},
-{id:2,name:'Kabir Mehta',ini:'KM',img:IMG.kabir,service:'15 min call',when:'Today, 4:00 PM',price:999,status:'upcoming',note:'Quick review of my content plan.'},
-{id:3,name:'Ananya Iyer',ini:'AI',img:IMG.ananya,service:'30 min call',when:'Tomorrow, 6:30 PM',price:1799,status:'pending',note:'Growing my channel and pricing my first offer.'}];
+{id:1,name:'Priya Sharma',ini:'PS',img:IMG.priya,service:'Video · 30 min',handle:'@priya.wellness · First-time booking',when:'Thu, Oct 8 · 4:00 PM IST',price:1500,status:'pending',respond:'22h',note:'Excited to chat about my wellness routine — first time booking!'},
+{id:2,name:'Kabir Mehta',ini:'KM',img:IMG.kabir,service:'Video · 30 min',handle:'@kabir.creates',when:'Today · 4:00 PM',price:999,status:'upcoming',note:'Quick review of my content plan.'},
+{id:3,name:'Ananya Iyer',ini:'AI',img:IMG.ananya,service:'Video · 30 min',handle:'@ananya.iyer',when:'Tomorrow, 6:30 PM',price:1799,status:'pending',respond:'31h',note:'Growing my channel and pricing my first offer.'}];
 const COLORS=[['Purple','#5B2EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#EF4444']];
 const FONTS=['Geist','Figtree','DM Sans','Urbanist'];
 
 export default function Page(){
  const[screen,setScreen]=useState('landing'),[modal,setModal]=useState(null),[mode,setMode]=useState('join');
- const[method,setMethod]=useState('email'),[identity,setIdentity]=useState('aanya@example.com');
+ const[method,setMethod]=useState('email'),[identity,setIdentity]=useState(''),[otpNext,setOtpNext]=useState('profile');
  const[toast,setToast]=useState(''),[tab,setTab]=useState('Bookings'),[view,setView]=useState('hero');
  const[week,setWeek]=useState(defaultWeek),[saved,setSaved]=useState(JSON.stringify(defaultWeek()));
  const[unavail,setUnavail]=useState([]),[savedU,setSavedU]=useState('[]');
  const[calls,setCalls]=useState(seed),[copyFrom,setCopyFrom]=useState(null);
  const[showUn,setShowUn]=useState(false),[unsaved,setUnsaved]=useState(null);
  const[decline,setDecline]=useState(null),[drawer,setDrawer]=useState(null),[live,setLive]=useState(null);
- const[profile,setProfile]=useState({first:'Aanya',last:'Kapoor',user:'aanya',photo:IMG.aanya});
+ const[profile,setProfile]=useState({first:'',last:'',user:'',photo:null});
  const[site,setSite]=useState({color:COLORS[0],font:'Geist'}),[building,setBuilding]=useState(false);
  const dirty=JSON.stringify(week)!==saved||JSON.stringify(unavail)!==savedU;
- const show=m=>{setToast(m);setTimeout(()=>setToast(''),3600)};
+ const[toastUndo,setToastUndo]=useState(null),[cancelAll,setCancelAll]=useState(false),[travelling,setTravelling]=useState(true),[notify,setNotify]=useState(true);
+ const show=(m,undo)=>{setToast(m);setToastUndo(undo?()=>undo:null);setTimeout(()=>{setToast('');setToastUndo(null)},5000)};
  useEffect(()=>{const d=new URLSearchParams(location.search).get('demo');if(!d)return;
-  if(d==='login'){setMode('signin');setModal('entry')}else if(d==='phone'){setMethod('phone');setIdentity('+91 98765 43210');setModal('entry')}
-  else if(['password','reset','create-password','otp','profile','crop','website'].includes(d))setModal(d);
+  if(d==='login'){setMode('signin');setModal('entry')}else if(d==='phone'){setMethod('phone');setModal('entry')}
+  else if(['password','reset','create-password','otp','profile','crop','website'].includes(d)){setIdentity(d==='create-password'?'new.creator@example.com':'aanya@example.com');setModal(d)}
   else if(d==='building'){setModal('website');setBuilding(true)}
   else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer'].includes(d)){setScreen('dashboard');
    setView(d==='availability'||d==='unavailable'||d==='unsaved'?'availability':d==='dashboard'?'hero':'calls');
@@ -40,26 +41,29 @@ export default function Page(){
  const discard=()=>{setWeek(JSON.parse(saved));setUnavail(JSON.parse(savedU));show('Changes discarded')};
  const nav=t=>{if(dirty&&view==='availability'&&t!=='Bookings'){setUnsaved(t);return}setTab(t)};
  const switchView=v=>{if(dirty&&view==='availability'&&v!==view){setUnsaved('view:'+v);return}setView(v)};
- const P={modal,setModal,mode,method,setMethod,identity,setIdentity,profile,setProfile,site,setSite,building,setBuilding,dash,show};
+ const P={modal,setModal,mode,method,setMethod,identity,setIdentity,profile,setProfile,site,setSite,building,setBuilding,dash,show,otpNext,setOtpNext};
  return <div className="frame1440">
   {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setModal('entry')}} show={show}/>:<div className="dash">
    <Sidebar tab={tab} nav={nav} show={show}/>
    <main className="main1100">{tab!=='Bookings'?<div className="placeholder"><h1>{tab}</h1><p>Outside assignment scope — Bookings is built out.</p><button className="btn48" onClick={()=>setTab('Bookings')}>Go to Bookings</button></div>:
    <Bookings view={view} switchView={switchView} week={week} setWeek={setWeek} unavail={unavail} setUnavail={setUnavail}
-    dirty={dirty} save={save} discard={discard} setCopyFrom={setCopyFrom} setShowUn={setShowUn} calls={calls} show={show}
+    dirty={dirty} save={save} discard={discard} setCopyFrom={setCopyFrom} setShowUn={setShowUn} calls={calls} show={show} setUnsavedPricing={()=>setUnsaved('pricing')}
     accept={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x));show(`Accepted — ${r.name} has been notified`)}}
-    setDecline={setDecline} setDrawer={setDrawer} setLive={setLive}/>}</main></div>}
+    setDecline={setDecline} setDrawer={setDrawer} setLive={setLive} setCancelAll={setCancelAll} travelling={travelling} setTravelling={setTravelling} notify={notify} setNotify={setNotify}/>}</main></div>}
   {modal&&<Auth {...P}/>}
-  {copyFrom!==null&&<CopyModal week={week} from={copyFrom} close={()=>setCopyFrom(null)} apply={ts=>{setWeek(w=>w.map((d,i)=>ts.includes(i)?{...d,on:week[copyFrom].on,intervals:week[copyFrom].intervals.map(x=>({...x}))}:d));setCopyFrom(null);show(`Copied to ${ts.map(i=>DAYS[i].slice(0,3)).join(', ')} · skipped Sun (unavailable)`)}}/>}
+  {copyFrom!==null&&<CopyModal week={week} from={copyFrom} close={()=>setCopyFrom(null)} apply={ts=>{setWeek(w=>w.map((d,i)=>ts.includes(i)?{...d,on:week[copyFrom].on,intervals:week[copyFrom].intervals.map(x=>({...x}))}:d));setCopyFrom(null);show(`Copied to ${ts.map(i=>DAYS[i].slice(0,3)).join('–')} · skipped Sun (unavailable)`)}}/>}
   {showUn&&<UnavailableModal close={()=>setShowUn(false)} add={u=>{setUnavail([...unavail,u]);setShowUn(false);show('Unavailable days blocked')}} show={show} existing={unavail}/>}
-  {unsaved&&<div className="overlay"><div className="modal560 unsaved"><h2>Save changes to availability?</h2><p>You changed your weekly hours. If you leave now, these changes won’t be saved.</p>
-   <div className="rowbtns"><button className="btn48 outline" onClick={()=>{discard();const u=unsaved;setUnsaved(null);u.startsWith('view:')?setView(u.slice(5)):setTab(u)}}>Discard</button>
-   <button className="btn48" onClick={()=>{if(save()){const u=unsaved;setUnsaved(null);u.startsWith('view:')?setView(u.slice(5)):setTab(u)}}}>Save and leave</button></div>
-   <button className="textlink centerlink" onClick={()=>setUnsaved(null)}>Keep editing</button></div></div>}
-  {decline&&<DeclineModal req={decline} close={()=>setDecline(null)} confirm={()=>{setCalls(c=>c.map(x=>x.id===decline.id?{...x,status:'declined'}:x));const r=decline;setDecline(null);show(`Request declined · ${r.name.split(' ')[0]} is refunded ₹${r.price.toLocaleString('en-IN')}`)}}/>}
-  {drawer&&<Drawer req={drawer} close={()=>setDrawer(null)} accept={()=>{setCalls(c=>c.map(x=>x.id===drawer.id?{...x,status:'upcoming'}:x));setDrawer(null);show('Request accepted')}} decline={()=>{setDecline(drawer);setDrawer(null)}}/>}
+  {unsaved&&<div className="overlay"><div className="modal560 unsaved"><h2>Save changes to availability?</h2><p>{unsaved==='pricing'?'You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost.':'You changed your weekly hours. If you leave now, these changes won’t be saved.'}</p>
+   <div className="rowbtns"><button className="btn48 outline" onClick={()=>{discard();const u=unsaved;setUnsaved(null);if(u.startsWith('view:'))setView(u.slice(5));else if(u!=='pricing')setTab(u)}}>Discard</button>
+   <button className="btn48" onClick={()=>{if(save()){const u=unsaved;setUnsaved(null);if(u.startsWith('view:'))setView(u.slice(5));else if(u!=='pricing')setTab(u)}}}>{unsaved==='pricing'?'Save availability':'Save and leave'}</button></div>
+   <button className="textlink centerlink" onClick={()=>setUnsaved(null)}>{unsaved==='pricing'?'Stay on Availability':'Keep editing'}</button></div></div>}
+  {decline&&<DeclineModal req={decline} close={()=>setDecline(null)} confirm={()=>{setCalls(c=>c.map(x=>x.id===decline.id?{...x,status:'declined'}:x));const r=decline;setDecline(null);show(`Request declined · ${r.name.split(' ')[0]} is refunded ₹${r.price.toLocaleString('en-IN')}`,()=>setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'pending'}:x)))}}/>}
+  {drawer&&<Drawer req={drawer} close={()=>setDrawer(null)} accept={()=>{setCalls(c=>c.map(x=>x.id===drawer.id?{...x,status:'upcoming'}:x));setDrawer(null);show(`Accepted — ${drawer.name} has been notified`)}} decline={()=>{setDecline(drawer);setDrawer(null)}} join={()=>{setLive(drawer);setDrawer(null)}}/>}
+  {cancelAll&&<div className="overlay" onClick={()=>setCancelAll(false)}><div className="modal560 unsaved" onClick={e=>e.stopPropagation()}><h2>Cancel all upcoming calls?</h2><p>Every upcoming call will be cancelled and each fan refunded in full.</p>
+   <div className="rowbtns"><button className="btn48 outline" onClick={()=>setCancelAll(false)}>Keep calls</button>
+   <button className="btn48 danger" onClick={()=>{setCalls(c=>c.map(x=>x.status==='upcoming'?{...x,status:'cancelled'}:x));setCancelAll(false);show('All upcoming calls cancelled · fans refunded')}}>Cancel all calls</button></div></div></div>}
   {live&&<LiveCall req={live} close={()=>setLive(null)} show={show}/>}
-  {toast&&<div className="toast">{toast}<button onClick={()=>setToast('')}>Undo</button></div>}
+  {toast&&<div className="toast">{toast}{toastUndo&&<button onClick={()=>{toastUndo();setToast('');setToastUndo(null)}}>Undo</button>}</div>}
  </div>}
 
 function Landing({open,show}){
@@ -88,37 +92,39 @@ function Bookings(p){
   <section className="hero390"><div className="herocopy"><div className="heroeyebrow">BOOKINGS · 1:1 CALLS</div>
    <h2>Get paid for your time, and let brands come to you</h2><p>Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.</p>
    <button className="getstarted" onClick={()=>p.switchView('availability')}>Set up bookings ↗</button><div className="herocaption">Takes about 3 minutes. Nothing goes live until you share your link.</div></div>
-   <div className="nikepill">Nike wants a collab call</div><div className="priyacard"><span className="avatar42"><img src={IMG.priya} alt="Priya Sharma"/></span><div><b>Priya Sharma</b><small>Video · 30 min · Thu 6:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button>Decline</button><button className="acc">Accept</button></div></div></section>
+   <div className="nikepill">Nike wants a collab call</div><div className="priyacard"><span className="avatar42"><img src={IMG.priya} alt="Priya Sharma"/></span><div><b>Priya Sharma</b><small>Video · 30 min · Thu 6:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button onClick={()=>p.switchView('calls')}>Decline</button><button className="acc" onClick={()=>p.switchView('calls')}>Accept</button></div></div></section>
   <section className="stepscard"><div className="stepshead"><span><mark>GET STARTED</mark> · 2 STEPS + 2s OPTIONAL</span><span className="stepsprog">0 of 2 done <i><b/></i></span></div><div className="stepscols"><article><em>1</em><div><h3>Set your hours &amp; prices</h3><p>Pick when people can book you and what each call costs — all on one page.</p><button className="btn48 smallbtn" onClick={()=>p.switchView('availability')}>Set hours &amp; prices</button></div></article><article><em>2</em><div><h3>Let AI take brand calls <span className="optpill">Optional</span></h3><p>Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.</p></div></article></div></section></div>;
  if(p.view==='availability')return <Availability {...p}/>;
  return <Calls {...p}/>}
 
-function Head({view,sw,save,dirty}){
- return <header className="pagehead"><div><h1>{view==='availability'?'Availability':'Bookings'}</h1>
+function Head({view,sw,save,dirty,pricing}){
+ return <header className="pagehead">{view==='availability'&&<button className="backlink" onClick={()=>sw('hero')}>← Bookings</button>}<div><h1>{view==='availability'?'Availability':'Bookings'}</h1>
   <p>{view==='availability'?'Set when people can book you, and what your calls cost.':view==='hero'?'Get booked for 1:1 calls by fans and brands.':'Manage 1:1 call requests from fans and brands, and your upcoming calls.'}</p></div>
   {view==='availability'?<div className="headright"><span className="tzpill">Asia/Kolkata (IST) ⌄</span><button className={'savebeige'+(dirty?' dirty':'')} onClick={save}>Save availability</button></div>:view==='calls'?<button className="managebtn" onClick={()=>sw('availability')}>Manage availability &amp; Pricing</button>:null}
-  {view!=='hero'&&<div className="tabs">{view==='availability'?<><button className="on">Availability</button><button onClick={()=>sw('calls')}>🏷 Pricing</button></>
+  {view!=='hero'&&<div className="tabs">{view==='availability'?<><button className="on">Availability</button><button onClick={pricing}>🏷 Pricing</button></>
    :<><button className={view==='calls'?'on':''} onClick={()=>sw('calls')}>Calls</button><button onClick={()=>sw('availability')}>Availability</button></>}</div>}</header>}
 
 function Availability(p){
  const upd=(i,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,...patch}:d));
  const updIv=(i,k,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,intervals:d.intervals.map((iv,x)=>x===k?{...iv,...patch}:iv)}:d));
- return <div className="bookpage"><Head view="availability" sw={p.switchView} save={p.save} dirty={p.dirty}/>
+ return <div className="bookpage"><Head view="availability" sw={p.switchView} save={p.save} dirty={p.dirty} pricing={()=>p.dirty?p.setUnsavedPricing():p.show('Pricing is set with your hours — save availability to update call prices')}/>
  <div className="availgrid"><section className="availleft"><div className="cardhead"><div><h3>Weekly hours</h3><p>Your regular schedule. You can pause, add hours, or block specific days any time.</p></div></div>
   {p.week.map((d,i)=><div className="dayrow" key={d.day}><label className="switch"><input type="checkbox" checked={d.on} onChange={e=>upd(i,{on:e.target.checked,intervals:e.target.checked&&!d.intervals.length?[{s:'10:00 AM',e:'1:00 PM'}]:d.intervals})}/><i/></label>
    <b className="dayname">{d.day}</b>
    {d.on?<div className="intervals">{d.intervals.map((iv,k)=><div className="interval" key={k}>
      <select aria-label={`${d.day} start time`} value={iv.s} onChange={e=>updIv(i,k,{s:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select><span>–</span>
      <select aria-label={`${d.day} end time`} className={mins(iv.e)<=mins(iv.s)?'bad':''} value={iv.e} onChange={e=>updIv(i,k,{e:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select>
-     <button className="iconbtn" title="Copy hours" aria-label={`Copy ${d.day} hours`} onClick={()=>p.setCopyFrom(i)}>Copy</button>
      <button className="iconbtn" title="Remove" aria-label={`Remove ${d.day} hours`} onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>🗑</button></div>)}
      <button className="addhours" onClick={()=>upd(i,{intervals:[...d.intervals,{s:'7:00 PM',e:'9:00 PM'}]})}>+ Add hours</button></div>
-    :<span className="unavailtxt">Unavailable</span>}</div>)}
+    :<span className="unavailtxt">Unavailable</span>}
+   {d.on&&<button className="copybtn" title="Copy hours" aria-label={`Copy ${d.day} hours`} onClick={()=>p.setCopyFrom(i)}>Copy</button>}</div>)}
+  <div className="hoursnote">ⓘ Changing hours only affects new bookings — calls already booked stay exactly as they are.</div>
   {p.dirty&&<div className="dirtybar"><span>● Unsaved changes</span><button className="textlink" onClick={p.discard}>Discard</button></div>}
  </section>
  <aside className="availright"><section className="sidecard bartercard"><h3>Barter collaborations</h3><p className="muted">Let brands offer products or services instead of cash for a call.</p><div className="rulerow"><span>Available to you — under 10,000 Instagram followers</span></div></section><section className="sidecard rulescard"><h3>Booking rules</h3>
-   {[['Minimum notice','2 hours'],['Buffer between calls','15 min'],['Max bookings / day','6']].map(([a,b])=><div className="rulerow" key={a}><span>{a}</span><b>{b}</b></div>)}</section>
-  <section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted" style={{marginBottom:14}}>Block days you’re travelling or taking a break.</p><div className="travrow"><span><small>OCT 15–18</small><b>Travelling</b><small>Unavailable all day</small></span><button aria-label="Remove Travelling unavailable days" title="Remove">×</button></div>
+   {[['Minimum notice','2 hours'],['Buffer between calls','15 min'],['Max bookings / day','6']].map(([a,b])=><div className="rulerow" key={a}><span>{a}</span><b className="rulepill">{b}</b></div>)}
+   <button className="resetlink" onClick={()=>p.show('Booking rules reset to recommended')}>Reset to recommended</button></section>
+  <section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted" style={{marginBottom:14}}>Block days you’re travelling or taking a break.</p>{p.travelling&&<div className="travrow"><span><small>OCT 15–18</small><b>Travelling</b><small>Unavailable all day</small></span><button aria-label="Remove Travelling unavailable days" title="Remove" onClick={()=>{p.setTravelling(false);p.show('Travelling block removed')}}>×</button></div>}
    {p.unavail.map((u,i)=><div className="datechip" key={i}>{u.date}{u.label?' · '+u.label:''}<button aria-label={`Remove ${u.date}`} title="Remove" onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>✕</button></div>)}
    <button className="btn48 outline full" onClick={()=>p.setShowUn(true)}>+ Add unavailable days</button></section>
   </aside></div></div>}
@@ -129,23 +135,30 @@ function Calls(p){
  <section className="statsrow">{[['Pending requests','3','+2 from last week'],['Upcoming calls','5','+12 from last week'],['Earnings this month','₹18,450','+8% from last month'],['Profile views','1,240','+12 from last week']].map(([a,b,c])=><article key={a}><span>{a}</span><b>{b}</b><small>{c}</small></article>)}</section>
  <div className="callsgrid"><div className="callsleft"><div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>2</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
   {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="avatar42"><img src={r.img} alt={r.name}/></span>
-   <div><b>{r.name}</b><small>{r.service} · {r.when}</small></div><strong>₹{r.price.toLocaleString('en-IN')}</strong></div>
-   <p>“{r.note}”</p><div className="reqfoot"><span>◷ Respond in 22h</span>
-   <button className="btn48 outline smallbtn" onClick={()=>p.setDrawer(r)}>View details</button>
+   <div><b>{r.name}</b><small>{r.service}</small><small>{r.handle}</small></div>
+   <div className="reqprice"><strong>₹{r.price.toLocaleString('en-IN')}</strong><span>◷ Respond in {r.respond}</span></div></div>
+   <div className="reqdate">{r.when}</div><p className="notepill">“{r.note}”</p><div className="reqfoot">
+   <button className="viewlink" onClick={()=>p.setDrawer(r)}>View details</button>
    <button className="btn48 outline smallbtn" onClick={()=>p.setDecline(r)}>Decline</button>
    <button className="btn48 smallbtn" onClick={()=>p.accept(r)}>Accept</button></div></article>)}
   {p.calls.filter(c=>c.status==='declined').map(r=><div className="declinedrow" key={r.id}>{r.name} · Declined · refunded ₹{r.price.toLocaleString('en-IN')}</div>)}
   <h3 className="sectiontitle">Upcoming <em>3</em></h3>
-  {up.map(r=><article className="upcoming88" key={r.id}><span className="avatar42"><img src={r.img} alt={r.name}/></span><div><b>{r.name}</b><small>{r.service} · {r.when}</small></div>
-   <strong>₹{r.price.toLocaleString('en-IN')}</strong><button className="iconbtn" aria-label={`More options for ${r.name}`} title="More options">•••</button></article>)}
-  <button className="cancelall" onClick={()=>p.show('Cancel all upcoming calls — confirm in full product')}>Cancel all upcoming calls</button></div>
- <aside className="nextcall"><span className="livepill">● Live now</span><h3>Next call</h3>
-  <div className="nextperson"><span className="avatar42 light"><img src={IMG.kabir} alt="Kabir Mehta"/></span><div><b>Kabir Mehta</b><small>15 min call · Started 2 min ago</small></div></div>
+  {up.map(r=><article className="upcoming88" key={r.id}><div className="dateblock"><small>Today</small><b>4:00</b></div><span className="avatar42"><img src={r.img} alt={r.name}/></span><div><b>{r.name}</b><small>{r.when} · {r.service} · ₹{r.price.toLocaleString('en-IN')}</small></div>
+   <span className="startsin">Started 2 min ago</span><button className="btn48 outline smallbtn" onClick={()=>p.setDrawer(r)}>Details</button><button className="iconbtn" aria-label={`More options for ${r.name}`} title="More options">•••</button></article>)}
+  <button className="cancelall" onClick={()=>p.setCancelAll(true)}>Cancel all upcoming calls</button></div>
+ <aside className="callsright">{p.notify&&<div className="notifycard"><div><b>Upcoming call</b><small>Kabir Mehta · 30 min call · Starts in 15 min</small></div>
+   <button onClick={()=>p.setLive(p.calls[1])}>Join</button><button className="notifyx" aria-label="Dismiss notification" onClick={()=>p.setNotify(false)}>×</button></div>}
+  <div className="nextcall"><span className="livepill">● Live now</span><h3>Next call</h3>
+  <div className="nextperson"><span className="avatar42 light"><img src={IMG.kabir} alt="Kabir Mehta"/></span><div><b>Kabir Mehta</b><small>Today · 4:00 PM · Video · 30 min</small><small>Started 2 min ago</small></div></div>
   <p>Kabir is waiting for you.</p><button className="joinnow" onClick={()=>p.setLive(p.calls[1])}>Join now</button>
-  <button className="viewdetails" onClick={()=>p.setDrawer(p.calls[1])}>View details</button></aside></div></div>}
+  <button className="viewdetails" onClick={()=>p.setDrawer(p.calls[1])}>View details</button></div>
+  <section className="sidecard aicard"><p>Your AI agent spoke with 2 brands — Zomato and Lenskart</p><button className="viewlink" onClick={()=>p.show('AI brand call summaries')}>View ›</button></section>
+  <section className="sidecard linkcard"><h3>Your booking link</h3><div className="linkrow"><span>creators.app/aanya</span>
+   <button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});p.show('Link copied — creators.app/aanya')}}>Copy</button></div>
+   <button className="viewlink" onClick={()=>p.show('Booking page preview')}>Preview booking page</button></section></aside></div></div>}
 
 function Auth(p){
- const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
+ const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
  const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='password'?'modal560 pass455':'modal560 creator600';
  return <div className="overlay authoverlay" onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
@@ -159,12 +172,12 @@ function Entry(p){
  const submit=e=>{e.preventDefault();const v=p.identity.trim();
   if(p.method==='email'&&!emailOk(v)){setErr('⚠ Please enter a valid email address.');return}
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
-  setErr('');p.setModal(p.method==='phone'?'otp':p.mode==='signin'||v==='aanya@example.com'?'password':'create-password')};
+  setErr('');if(p.method==='phone'){p.setOtpNext(p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}else p.setModal(v.toLowerCase()==='aanya@example.com'?'password':'create-password')};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
  return <form onSubmit={submit}><div className="logo72">C</div><h2 className="authh">Welcome to Creators.app</h2>
   <p className="authsub">Please sign in or sign up below.</p>
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
-   <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity(p.method==='email'?'+91 98765 43210':'aanya@example.com');setErr('')}}>
+   <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity('');setErr('')}}>
    {p.method==='email'?'☎ Use Mobile Number':'✉ Use Email'}</button></div>
   <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)} autoFocus/>
   {err&&<div className="errtxt">{err}</div>}
@@ -177,7 +190,7 @@ function Apple(){return <svg width="18" height="18" viewBox="0 0 24 24"><path fi
 function Pill({p}){return <div className="idpill"><span>{p.identity}</span><button type="button" onClick={()=>p.setModal('entry')}>Edit</button></div>}
 function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
- return <form onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.dash('hero','Welcome back, Aanya')}}>
+ return <form onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.setOtpNext('dashboard');p.setModal('otp')}}>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
@@ -188,7 +201,7 @@ function CreatePw(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false);
  const ok=pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
  const err=pw&&!ok;
- return <form onSubmit={e=>{e.preventDefault();if(ok)p.setModal('otp')}}><Pill p={p}/>
+ return <form onSubmit={e=>{e.preventDefault();if(ok){p.setOtpNext('profile');p.setModal('otp')}}}><Pill p={p}/>
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
@@ -196,10 +209,10 @@ function CreatePw(p){
   :<div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>}
   <button className="btn48 full" disabled={!ok}>Create Account</button></form>}
 function Reset(p){
- const[email,setEmail]=useState(p.identity.includes('@')?p.identity:'aanya@example.com');
+ const[email,setEmail]=useState('');
  return <form onSubmit={e=>{e.preventDefault();if(emailOk(email)){p.setIdentity(email);p.setModal('reset-sent')}}}>
   <h2 className="authh left">Reset your password</h2><p className="authsub left">Enter the email linked to your account and we’ll send you a reset link.</p>
-  <label className="flabel">Email</label><input className="input54" value={email} onChange={e=>setEmail(e.target.value)} autoFocus/>
+  <label className="flabel">Email</label><input className="input54" placeholder="you@email.com" value={email} onChange={e=>setEmail(e.target.value)} autoFocus/>
   <button className="btn48 full" disabled={!emailOk(email)}>Send reset link</button>
   <button type="button" className="textlink centerlink" onClick={()=>p.setModal('password')}>Back to Log In</button></form>}
 function ResetSent(p){return <div><Pill p={p}/><h2 className="authh left">Check your inbox</h2>
@@ -218,7 +231,7 @@ function Otp(p){
    onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
   {err&&<div className="errtxt">{err}</div>}
   <p className="resend left">Didn’t get a code? {secs?`Resend in 00:${String(secs).padStart(2,'0')}`:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
-  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'||d.join('')==='482916'?p.setModal('profile'):setErr('⚠ Incorrect code. Check the code and try again.')}>Verify</button>
+  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'||d.join('')==='482916'?(p.otpNext==='dashboard'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')):setErr('⚠ Incorrect code. Check the code and try again.')}>Verify</button>
   <p className="demo">Demo code: 123456</p></div>}
 function Profile(p){
  const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState('');
@@ -226,7 +239,7 @@ function Profile(p){
  const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
  return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required');return}p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
-  <div className="avatarpick">{f.photo?<img src={f.photo} alt="Profile photo"/>:<img src={IMG.aanya} alt="Profile photo"/>}
+  <div className="avatarpick">{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true">👤</span>}
    <label className="plusbadge">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
   {f.photo&&<button type="button" className="replace" onClick={()=>p.setModal('crop')}>Replace Photo</button>}
   <div className="namegrid"><input className="input54" placeholder="First Name" value={f.first} onChange={e=>set('first',e.target.value)}/>
@@ -234,7 +247,7 @@ function Profile(p){
   <input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/>
   {err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
-  <button className={'btn48 full'+(f.photo?' purplebtn':'')} disabled={!f.first||!f.last||!f.user||taken}>Continue</button></form>}
+  <button className={'btn48 full'+(f.photo?' purplebtn':'')} disabled={!f.photo||!f.first.trim()||!f.last.trim()||!f.user.trim()||taken}>Continue</button></form>}
 function Crop(p){
  const[zoom,setZoom]=useState(1),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
  return <div><h2 className="authh left">Crop your photo</h2>
@@ -249,9 +262,10 @@ function Crop(p){
 function Website(p){
  const s=p.site;
  return <><h2 className="websitetitle">Here’s your website</h2><p className="websitesub">Preview and customize how fans see you.</p><div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
+   <div className="previewhead"><span>Log In</span><b>Join</b><span aria-hidden="true">↗</span></div>
    <div className="previewbanner"><img src={IMG.banner} alt="Creator event banner"/></div><div className="previewavatar">{p.profile.photo&&p.profile.photo!=='demo'?<img src={p.profile.photo} alt=""/>:<img src={IMG.aanya} alt="Aanya Kapoor"/>}</div>
    <b>Maya Chen</b><small>creators.app/{p.profile.user||'aanya'}</small>
-   <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div><div className="previewsec">Recent</div><div className="previewgrid"><i><img src={IMG.market} alt="Sunday market haul"/></i><i><img src={IMG.travel} alt="Travel post"/></i><i><img src={IMG.food} alt="Food post"/><b>+3</b></i></div><p className="previewpost">Sunday market haul…</p><div className="liveqa">Live Q&amp;A</div><div className="previewsec">Subscriptions</div><div className="subrow"><span>Community ₹199/mo</span><b>Subscribe</b></div><div className="subrow"><span>Inner Circle ₹599/mo</span><b>Subscribe</b></div></div>
+   <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div><div className="previewsec">Recent</div><div className="previewpinned">Pinned · 1h ago</div><div className="previewgrid"><i><img src={IMG.market} alt="Sunday market haul"/></i><i><img src={IMG.travel} alt="Travel post"/></i><i><img src={IMG.food} alt="Food post"/><b>+3</b></i></div><p className="previewpost">Sunday market haul…</p><div className="liveqa">Live Q&amp;A</div><div className="previewsec">Subscriptions</div><div className="subrow"><span>Community ₹199/mo</span><b>Subscribe</b></div><div className="subrow"><span>Inner Circle ₹599/mo</span><b>Subscribe</b></div></div>
   <div className="siteright"><h2 className="authh left">Make it yours</h2>
    <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
    <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div>
@@ -266,7 +280,7 @@ function Building(p){
   <h2 className="authh">Building your website</h2><p className="authsub">Publishing creators.app/{p.profile.user||'aanya'}…</p></div>}
 
 function CopyModal({week,from,close,apply}){
- const[targets,setTargets]=useState([1,2,3,4].filter(i=>i!==from));
+ const[targets,setTargets]=useState([1,2,3,4,5].filter(i=>i!==from&&week[i].on));
  const toggle=i=>setTargets(t=>t.includes(i)?t.filter(x=>x!==i):[...t,i]);
  return <div className="overlay" onClick={close}><div className="modal560 copymodal" onClick={e=>e.stopPropagation()}>
   <h2>Copy {DAYS[from]}’s hours to</h2>
@@ -275,10 +289,11 @@ function CopyModal({week,from,close,apply}){
   <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
   <button className="btn48" disabled={!targets.length} onClick={()=>apply(targets)}>Apply</button></div></div></div>}
 function UnavailableModal({close,add,show,existing}){
- const[date,setDate]=useState(''),[label,setLabel]=useState('');
+ const[date,setDate]=useState(''),[end,setEnd]=useState(''),[label,setLabel]=useState('');
  const now=new Date(),[cur,setCur]=useState(new Date(now.getFullYear(),now.getMonth(),1));
  const days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),first=new Date(cur.getFullYear(),cur.getMonth(),1).getDay();
- const pick=d=>setDate(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+ const iso=d=>`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+ const pick=d=>{const v=iso(d);if(!date||end||v<date){setDate(v);setEnd('')}else setEnd(v)};
  return <div className="overlay" onClick={close}><div className="modal560 unmodal" onClick={e=>e.stopPropagation()}>
   <h2>Add unavailable days</h2><p>Fans won’t be able to book you on these days.</p>
   <div className="calhead"><button onClick={()=>setCur(new Date(cur.getFullYear(),cur.getMonth()-1,1))}>‹</button>
@@ -286,30 +301,37 @@ function UnavailableModal({close,add,show,existing}){
    <button onClick={()=>setCur(new Date(cur.getFullYear(),cur.getMonth()+1,1))}>›</button></div>
   <div className="calendar">{['S','M','T','W','T','F','S'].map((d,i)=><span key={i} className="caldow">{d}</span>)}
    {Array(first).fill(0).map((_,i)=><span key={'e'+i}/>)}
-   {Array.from({length:days},(_,i)=>i+1).map(d=><button key={d} className={date.endsWith('-'+String(d).padStart(2,'0'))?'on':''} onClick={()=>pick(d)}>{d}</button>)}</div>
+   {Array.from({length:days},(_,i)=>i+1).map(d=>{const v=iso(d),past=v<now.toISOString().slice(0,10);return <button key={d} disabled={past} className={v===date||v===end?'on':date&&end&&v>date&&v<end?'range':''} onClick={()=>pick(d)}>{d}</button>})}</div>
+  {date&&<p className="rangetxt">{end?`${date} – ${end}`:`${date} · pick an end date for a range`}</p>}
   <label className="flabel">Reason (optional)</label>
   <input className="input54" placeholder="e.g. Holiday" value={label} onChange={e=>setLabel(e.target.value)}/>
   <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
-  <button className="btn48" onClick={()=>{if(!date)return show('Pick a date first');if(existing.some(u=>u.date===date))return show('That date is already blocked');add({date,label})}}>Block days</button></div></div></div>}
+  <button className="btn48" disabled={!date} onClick={()=>{const v=end?`${date} – ${end}`:date;if(existing.some(u=>u.date===v))return show('That date is already blocked');add({date:v,label})}}>Block days</button></div></div></div>}
 function DeclineModal({req,close,confirm}){
  const[reason,setReason]=useState('I’m unavailable at this time'),[msg,setMsg]=useState('');
  return <div className="overlay" onClick={close}><div className="modal560 declinemodal" onClick={e=>e.stopPropagation()}>
-  <h2>Decline {req.name.split(' ')[0]}’s request?</h2><p>{req.name.split(' ')[0]} will be notified and refunded in full.</p>
-  {['I’m unavailable at this time','Not the right fit','Other'].map(r=><label className="radiorow" key={r}>
-   <input type="radio" name="reason" checked={reason===r} onChange={()=>setReason(r)}/>{r}</label>)}
-  <textarea placeholder="Add a message (optional)…" value={msg} onChange={e=>setMsg(e.target.value)}/>
-  <div className="refundnote">{req.name.split(' ')[0]} will be refunded ₹{req.price.toLocaleString('en-IN')}</div>
+  <h2>Decline {req.name.split(' ')[0]}’s request?</h2><p>{req.when} · {req.service} · ₹{req.price.toLocaleString('en-IN')}</p>
+  <label className="flabel">Reason</label><div className="reasonchips">{['I’m unavailable at this time','Not the right fit','Other'].map(r=><button type="button" key={r} className={reason===r?'on':''} onClick={()=>setReason(r)}>{r}</button>)}</div>
+  <label className="flabel">Message <span className="muted">(optional)</span></label>
+  <textarea maxLength={300} placeholder="Add a message (optional)…" value={msg} onChange={e=>setMsg(e.target.value)}/>
+  <div className="charcount">{msg.length}/300</div>
+  <div className="refundnote">{req.name.split(' ')[0]} will be notified and refunded ₹{req.price.toLocaleString('en-IN')} automatically.</div>
   <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
   <button className="btn48 danger" onClick={confirm}>Decline request</button></div></div></div>}
-function Drawer({req,close,accept,decline}){
+function Drawer({req,close,accept,decline,join}){
  return <div className="overlay drawerbg" onClick={close}><aside className="drawer500" onClick={e=>e.stopPropagation()}>
   <button className="xbtn" aria-label="Close details" title="Close" onClick={close}>✕</button><span className="avatar42 big"><img src={req.img} alt={req.name}/></span>
-  <h2>{req.name}</h2><p className="muted">{req.service} · {req.when} IST</p>
-  <div className="drawerrows"><div><span>Price paid</span><b>₹{req.price.toLocaleString('en-IN')}</b></div>
-  <div><span>Status</span><b>{req.status}</b></div></div>
+  <h2>{req.name}</h2><p className="muted">{req.handle} · Fan since Aug 2026</p>
+  <div className="drawerpills"><span>First-time booking</span>{req.respond&&<span className="amber">◷ Respond in {req.respond}</span>}</div>
+  <div className="drawerrows">
+  <div><span>Call</span><b>{req.service.replace('·','call ·')}</b></div>
+  <div><span>When</span><b>{req.when}</b><small>1 other request for this time — the first one you accept gets the slot</small></div>
+  <div><span>Payment</span><b>₹{req.price.toLocaleString('en-IN')} paid</b><small>Held safely until you accept. Refunded to {req.name.split(' ')[0]} automatically if you decline.</small></div>
+  <div><span>Status</span><b>{req.status[0].toUpperCase()+req.status.slice(1)}</b></div></div>
   <h3>Message from {req.name.split(' ')[0]}</h3><p className="notebox">“{req.note}”</p>
-  {req.status==='pending'&&<div className="rowbtns"><button className="btn48 outline" onClick={decline}>Decline</button>
-  <button className="btn48" onClick={accept}>Accept</button></div>}</aside></div>}
+  {req.status==='pending'?<div className="rowbtns"><button className="btn48 outline" onClick={decline}>Decline</button>
+  <button className="btn48" onClick={accept}>Accept</button></div>
+  :req.status==='upcoming'&&<div className="rowbtns"><button className="btn48 danger" onClick={join}>Join now</button></div>}</aside></div>}
 function LiveCall({req,close,show}){
  const[secs,setSecs]=useState(120),[muted,setMuted]=useState(false),[cam,setCam]=useState(true);
  useEffect(()=>{const t=setInterval(()=>setSecs(s=>s+1),1000);return()=>clearInterval(t)},[]);
