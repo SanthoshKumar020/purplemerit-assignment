@@ -260,18 +260,49 @@ function Crop(p){
   <div className="croprow"><button className="textlink" onClick={()=>p.setModal('profile')}>Cancel</button>
   <button className="btn48 savephoto" onClick={()=>{if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'});p.setModal('profile');p.show('Photo saved')}}>Save Photo</button></div></div>}
 function Website(p){
- const s=p.site;
- return <><h2 className="websitetitle">Here’s your website</h2><p className="websitesub">Preview and customize how fans see you.</p><div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
-   <div className="previewhead"><span>Log In</span><b>Join</b><span aria-hidden="true">↗</span></div>
-   <div className="previewbanner"><img src={IMG.banner} alt="Creator event banner"/></div><div className="previewavatar">{p.profile.photo&&p.profile.photo!=='demo'?<img src={p.profile.photo} alt=""/>:<img src={IMG.aanya} alt="Aanya Kapoor"/>}</div>
-   <b>Maya Chen</b><small>creators.app/{p.profile.user||'aanya'}</small>
-   <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div><div className="previewsec">Recent</div><div className="previewpinned">Pinned · 1h ago</div><div className="previewgrid"><i><img src={IMG.market} alt="Sunday market haul"/></i><i><img src={IMG.travel} alt="Travel post"/></i><i><img src={IMG.food} alt="Food post"/><b>+3</b></i></div><p className="previewpost">Sunday market haul…</p><div className="liveqa">Live Q&amp;A</div><div className="previewsec">Subscriptions</div><div className="subrow"><span>Community ₹199/mo</span><b>Subscribe</b></div><div className="subrow"><span>Inner Circle ₹599/mo</span><b>Subscribe</b></div></div>
-  <div className="siteright"><h2 className="authh left">Make it yours</h2>
-   <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
-   <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div>
-   <ul className="benefits"><li>✓ Your own booking page</li><li>✓ Payments handled for you</li><li>✓ Share one link everywhere</li></ul>
-   <button className="btn64 purplebtn full" onClick={()=>p.setBuilding(true)}>Complete Building the Website</button>
-   <button className="btn64 skip full" onClick={()=>p.dash('hero','Welcome — your dashboard is ready')}>Skip to Dashboard</button></div></div></>}
+ const s=p.site,[checks,setChecks]=useState([true,true,true]);
+ const name=[p.profile.first,p.profile.last].filter(Boolean).join(' ')||'Maya Chen';
+ const user=p.profile.user||'maya';
+ const avatar=p.profile.photo&&p.profile.photo!=='demo'?p.profile.photo:IMG.aanya;
+ const opts=['Post exclusive content for your subscribers','Sell memberships & one-off unlocks','Replace every other bio link with this one'];
+ return <><h2 className="websitetitle">Here’s your website</h2><p className="websitesub">Preview and customize the look — you can always change this later.</p>
+ <div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
+   <div className="browserbar"><span className="dots" aria-hidden="true"><i/><i/><i/></span><span className="urlpill">creators.app/{user}</span></div>
+   <div className="previewhead"><span className="on">Home</span><span>Exclusive</span><span className="spacer"/><span>Log in</span><b>Join</b><span aria-hidden="true">↗</span></div>
+   <div className="previewbody">
+    <aside className="profilecard">
+     <div className="profilecover"><img src={IMG.travel} alt="Creator cover photo"/></div>
+     <div className="profileavatar"><img src={avatar} alt={name}/></div>
+     <b className="profilename">{name} <span aria-label="verified">✓</span></b>
+     <p className="profilebio">Yoga, mindfulness &amp; slow mornings. New flows every week for members.</p>
+     <div className="profilebtns"><button className="themebtn">Book Session</button><button className="ghostbtn">Connect …</button></div>
+     <div className="highlights"><label>Highlights</label><div><i/><i/><i/></div></div>
+    </aside>
+    <section className="previewfeed">
+     <div className="feedhead"><img src={avatar} alt=""/><div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div></div>
+     <div className="previewsec">Recent</div><div className="previewpinned">Pinned · 1h ago</div>
+     <div className="tilegrid"><i className="big">🖼</i><i>🖼</i><i>🖼</i><i>🖼</i><i className="dark">+3</i></div>
+     <p className="previewpost">Sunday market haul — everything I picked up for this week’s meal prep and morning routine…</p>
+     <div className="tilegrid second"><i className="big">🖼</i><i>🖼</i><i>🖼</i></div>
+     <small className="previewdisclaimer">Disclaimer: content is for general wellness only.</small>
+    </section>
+    <aside className="previewside">
+     <div className="liveqa"><small>UPCOMING LIVE</small><b>Live Q&amp;A: Building a Yoga Morning Routine</b><span>Set reminder</span></div>
+     <div className="previewsec">Subscriptions</div>
+     <div className="subcard"><span>Community</span><b>₹199<small>/mo</small></b><small>Community access &amp; weekly posts</small><button>Subscribe</button></div>
+     <div className="subcard"><span>Inner Circle</span><b>₹599<small>/mo</small></b><small>Everything, plus live sessions</small><button>Subscribe</button></div>
+    </aside>
+   </div></div>
+  <div className="siteright">
+   <div className="makecard"><h2>Make it yours</h2><p>Pick a look for your site. You can change this anytime.</p>
+    <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
+    <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div></div>
+   <div className="checkcard">{opts.map((o,i)=><label key={o}><input type="checkbox" checked={checks[i]} onChange={()=>setChecks(c=>c.map((v,j)=>j===i?!v:v))}/>{o}</label>)}</div>
+  </div></div>
+ <div className="websiteactions">
+  <button className="completebtn" onClick={()=>p.setBuilding(true)}>Complete Building the Website</button>
+  <button className="skipbtn" onClick={()=>p.dash('hero','Welcome — your dashboard is ready')}>Skip to Dashboard</button>
+ </div></>}
 function Building(p){
  const[pct,setPct]=useState(12);
  useEffect(()=>{if(new URLSearchParams(location.search).get('demo')==='building'){setPct(68);return}
