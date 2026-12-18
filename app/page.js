@@ -159,8 +159,8 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':'modal560 pass455';
- return <div className={'overlay authoverlay'+(p.modal==='password'?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':'modal560 pass455';
+ return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
@@ -206,11 +206,11 @@ function CreatePw(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false);
  const ok=pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
  const err=pw&&!ok;
- return <form onSubmit={e=>{e.preventDefault();if(ok){p.setOtpNext('profile');p.setModal('otp')}}}>
-  <div className="authavatar"><img src={IMG.aanya} alt=""/></div><Pill p={p}/>
+ return <form className="passform" onSubmit={e=>{e.preventDefault();if(ok){p.setOtpNext('profile');p.setModal('otp')}}}>
+  <Pill p={p}/>
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
-  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
-  <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
+  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)}/>
+  <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}><EyeIcon off={show}/></button></div>
   <div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>
   {err&&<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>}
   <button className="btn48 full" disabled={!ok}>Create Account</button></form>}

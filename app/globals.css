@@ -705,3 +705,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
  .passform{padding-top:40px}
  .passcard .idpill,.passcard .pwwrap,.passcard .forgotrow,.passcard .btn48.full{width:100%}
 }
+
+/* 3c — Continue with Email (New Account) ACC-001: exact Figma 560x453, user PNG 18 Dec */
+.createcard{min-height:453px}
+.createcard .helper{width:464px;font-size:13px;line-height:18px;color:#6E6A75;margin:12px 0 0}
+.createcard .btn48.full{margin-top:20px}
+@media(max-width:640px){.createcard .helper{width:100%}}
