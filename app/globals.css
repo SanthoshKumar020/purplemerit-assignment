@@ -741,6 +741,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .profilecomplete .usernameurl{text-align:center;font-size:13px;line-height:16px;color:#6E6A75;margin:16px 0 0}
 .profilecomplete .btn48.full{width:360px;height:48px;margin-top:20px;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
 .profilecomplete .btn48.full:disabled{background:#E6E6E8;border-color:#E6E6E8;color:#A3A0AA}
+/* 3f PRO-002 after photo saved: 440x624, Replace Photo, purple Continue (sampled #5A2EFF) */
+.profilecomplete:has(.replacephoto){min-height:624px}
+.profilecomplete .replacephoto{display:block;text-align:center;font-size:14px;line-height:18px;color:#55525E;text-decoration:underline;text-underline-offset:2px;margin-top:12px;cursor:pointer}
+.profilecomplete:has(.replacephoto) .namegrid{margin-top:20px}
+.profilecomplete:has(.replacephoto) .btn48.full:not(:disabled){background:#5A2EFF;border-color:#5A2EFF;color:#FFFFFF}
 @media(max-width:640px){
  .profilecomplete{width:100%;max-width:440px;min-height:0;padding:36px 20px;border-radius:16px}
  .profilecomplete .authh{font-size:24px;line-height:30px}

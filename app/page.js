@@ -29,6 +29,7 @@ export default function Page(){
  const show=(m,undo)=>{setToast(m);setToastUndo(undo?()=>undo:null);setTimeout(()=>{setToast('');setToastUndo(null)},5000)};
  useEffect(()=>{const d=new URLSearchParams(location.search).get('demo');if(!d)return;
   if(d==='login'){setMode('signin');setModal('entry')}else if(d==='phone'){setMethod('phone');setModal('entry')}
+  else if(d==='profile-filled'){setProfile({first:'Aanya',last:'Kapoor',user:'aanya',photo:IMG.aanya});setModal('profile')}
   else if(['password','reset','reset-sent','create-password','otp','profile','crop','website'].includes(d)){setIdentity(d==='create-password'?'new.creator@example.com':'aanya@example.com');setModal(d)}
   else if(d==='building'){setModal('website');setBuilding(true)}
   else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer'].includes(d)){setScreen('dashboard');
@@ -242,7 +243,8 @@ function Profile(p){
  return <form className="profileform" onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required.');return}p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
   <div className="avatarpick">{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>}
-   <label className="plusbadge" aria-label="Add profile photo">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
+   {!(f.photo&&f.photo!=='demo')&&<label className="plusbadge" aria-label="Add profile photo">+<input type="file" accept="image/*" hidden onChange={photo}/></label>}</div>
+  {f.photo&&f.photo!=='demo'&&<label className="replacephoto">Replace Photo<input type="file" accept="image/*" hidden onChange={photo}/></label>}
   <div className="namegrid"><label className="fieldlabel">First Name<input className="input54" placeholder="First name" value={f.first} onChange={e=>set('first',e.target.value)}/></label>
    <label className="fieldlabel">Last Name<input className="input54" placeholder="Last name" value={f.last} onChange={e=>set('last',e.target.value)}/></label></div>
   <label className="fieldlabel usernamefield">Username<input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/></label>
