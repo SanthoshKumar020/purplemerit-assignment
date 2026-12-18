@@ -160,7 +160,7 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal440 cropcard':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal440 cropcard':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard'+(p.method==='phone'?' phonecard':''):p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
  return <div className={'overlay authoverlay'+(p.modal==='website'?' websiteoverlay':['password','create-password','reset','reset-sent','profile','crop'].includes(p.modal)?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&p.modal!=='crop'&&p.modal!=='website'&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
@@ -181,12 +181,12 @@ function Entry(p){
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
    <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity('');setErr('')}}>
    {p.method==='email'?<><PhoneIcon/>Use Mobile Number</>:<><MailIcon/>Use Email</>}</button></div>
-  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)}/>
+  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 00000 00000'} onChange={e=>p.setIdentity(e.target.value)}/>
   {err&&<div className="errtxt">{err}</div>}
   <button className="btn48 full entrybtn" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
-  <div className="entrydivider"></div><div className="entrysocial">
+  {p.method==='email'&&<><div className="entrydivider"></div><div className="entrysocial">
    <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><GoogleG/>Sign in with Google</button>
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div>
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div></>}
  </form>}
 function PhoneIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>}
 function MailIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>}
@@ -229,7 +229,7 @@ function Otp(p){
   if(v.length>1){v.slice(0,6-i).split('').forEach((c,k)=>n[i+k]=c);setD(n);refs.current[Math.min(5,i+v.length)]?.focus();return}
   n[i]=v;setD(n);if(v&&i<5)refs.current[i+1]?.focus()};
  return <div><h2 className="authh left">Enter verification code</h2>
-  <p className="authsub left">We sent a 6-digit code to {p.method==='phone'?p.identity:'+91 98765 43210'}.</p>
+  <p className="authsub left">We sent a 6-digit code to {p.method==='phone'?p.identity:'+91 00000 00000'}.</p>
   <div className="otpboxes">{d.map((x,i)=><input key={i} ref={el=>refs.current[i]=el} className={err?'error':''} value={x} inputMode="numeric" autoFocus={!i}
    onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
   {err&&<div className="errtxt">{err}</div>}
