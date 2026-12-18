@@ -30,7 +30,8 @@ export default function Page(){
  useEffect(()=>{const d=new URLSearchParams(location.search).get('demo');if(!d)return;
   if(d==='login'){setMode('signin');setModal('entry')}else if(d==='phone'){setMethod('phone');setModal('entry')}
   else if(d==='profile-filled'){setProfile({first:'Aanya',last:'Kapoor',user:'aanya',photo:IMG.aanya});setModal('profile')}
-  else if(['password','reset','reset-sent','create-password','otp','profile','crop','website'].includes(d)){setIdentity(d==='create-password'?'new.creator@example.com':'aanya@example.com');setModal(d)}
+  else if(d==='otp'){setMethod('phone');setIdentity('+91 98765 43210');setModal('otp')}
+  else if(['password','reset','reset-sent','create-password','profile','crop','website'].includes(d)){setIdentity(d==='create-password'?'new.creator@example.com':'aanya@example.com');setModal(d)}
   else if(d==='building'){setModal('website');setBuilding(true)}
   else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer'].includes(d)){setScreen('dashboard');
    setView(d==='availability'||d==='unavailable'||d==='unsaved'?'availability':d==='dashboard'?'hero':'calls');
@@ -160,8 +161,8 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal440 cropcard':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard'+(p.method==='phone'?' phonecard':''):p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
- return <div className={'overlay authoverlay'+(p.modal==='website'?' websiteoverlay':['password','create-password','reset','reset-sent','profile','crop'].includes(p.modal)?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal440 cropcard':p.modal==='otp'?'modal560 passcard otpcard':p.modal==='entry'?'modal560 entrycard'+(p.method==='phone'?' phonecard':''):p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
+ return <div className={'overlay authoverlay'+(p.modal==='website'?' websiteoverlay':['password','create-password','reset','reset-sent','profile','crop','otp'].includes(p.modal)?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&p.modal!=='crop'&&p.modal!=='website'&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
@@ -228,12 +229,12 @@ function Otp(p){
  const change=(i,v)=>{v=v.replace(/\D/g,'');const n=[...d];
   if(v.length>1){v.slice(0,6-i).split('').forEach((c,k)=>n[i+k]=c);setD(n);refs.current[Math.min(5,i+v.length)]?.focus();return}
   n[i]=v;setD(n);if(v&&i<5)refs.current[i+1]?.focus()};
- return <div><h2 className="authh left">Enter verification code</h2>
-  <p className="authsub left">We sent a 6-digit code to {p.method==='phone'?p.identity:'+91 00000 00000'}.</p>
-  <div className="otpboxes">{d.map((x,i)=><input key={i} ref={el=>refs.current[i]=el} className={err?'error':''} value={x} inputMode="numeric" autoFocus={!i}
+ return <div className="otpform"><h2 className="authh left">Enter verification code</h2>
+  <p className="authsub left">We sent a 6-digit code to {p.method==='phone'&&p.identity?p.identity:'+91 98765 43210'}.</p>
+  <div className="otpboxes">{d.map((x,i)=><input key={i} aria-label={`Digit ${i+1}`} ref={el=>refs.current[i]=el} className={err?'error':''} value={x} inputMode="numeric" autoComplete={i?'off':'one-time-code'}
    onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
   {err&&<div className="errtxt">{err}</div>}
-  <p className="resend left">Didn’t get a code? {secs?`Resend in 00:${String(secs).padStart(2,'0')}`:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
+  <p className="otpresend">Didn’t get a code? {secs?<span>Resend in 00:{String(secs).padStart(2,'0')}</span>:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
   <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'||d.join('')==='482916'?(p.otpNext==='dashboard'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')):setErr('⚠ Incorrect code. Check the code and try again.')}>Verify</button>
   <p className="demo">Demo code: 123456</p></div>}
 function Profile(p){
