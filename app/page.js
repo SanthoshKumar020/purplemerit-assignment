@@ -43,6 +43,7 @@ export default function Page(){
   else if(d==='otp'){setMethod('phone');setIdentity('+91 98765 43210');setModal('otp')}
   else if(['password','reset','reset-sent','create-password','profile','crop','website'].includes(d)){setIdentity(d==='create-password'?'new.creator@example.com':'aanya@example.com');setModal(d)}
   else if(d==='building'){setModal('website');setBuilding(true)}
+  else if(d==='home'){setScreen('dashboard');setTab('Home')}
   else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer','addhours','copy','copy-again','saving','saved','live','declined','menu','unsaved-pricing','notify','notify-live','bookings'].includes(d)){setScreen('dashboard');
    setView(d==='dashboard'?'hero':d==='calls'||d==='decline'||d==='drawer'||d==='live'||d==='declined'||d==='menu'||d==='bookings'?'calls':'availability');if(d==='live')setCallState('live');if(d==='calls')setCallState('soon');if(d==='menu')setMenuDemo(true);if(d==='notify'||d==='notify-live'){setNotifyCard(d==='notify-live'?'live':'soon');setHomeDemo(true)}
    if(d==='declined'){setCalls(c=>c.map(x=>x.id===1?{...x,status:'declined'}:x));setAfterDecline(true);setToast('Request declined · Priya is refunded ₹1,500');setToastUndo(()=>()=>{setCalls(c=>c.map(x=>x.id===1?{...x,status:'pending'}:x));setAfterDecline(false)})}
@@ -61,7 +62,7 @@ export default function Page(){
  return <div className="frame1440">
   {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setIdentity('');setModal('entry')}} show={show}/>:<div className="dash">
    <Sidebar tab={tab} nav={nav} show={show}/>
-   <main className="main1100">{homeDemo||tab==='Home'?<HomeSkeleton/>:tab!=='Bookings'?<div className="placeholder"><h1>{tab}</h1><p>Outside assignment scope — Bookings is built out.</p><button className="btn48" onClick={()=>setTab('Bookings')}>Go to Bookings</button></div>:
+   <main className="main1100">{homeDemo||tab==='Home'?<Home calls={calls} go={t=>{setHomeDemo(false);setTab(t)}} goView={v=>{setHomeDemo(false);setTab('Bookings');setView(v)}} accept={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x));show(`Accepted — ${r.name} has been notified`)}} setDecline={setDecline} show={show}/>:tab!=='Bookings'?<ComingSoon tab={tab} go={t=>setTab(t)}/>:
    <Bookings view={view} switchView={switchView} week={week} setWeek={setWeek} unavail={unavail} setUnavail={setUnavail}
     dirty={dirty} save={save} discard={discard} setCopyFrom={setCopyFrom} setShowUn={setShowUn} calls={calls} show={show} setUnsavedPricing={()=>setUnsaved('pricing')}
     accept={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x));show(`Accepted — ${r.name} has been notified`)}}
@@ -97,11 +98,37 @@ function Landing({open,show}){
   <button className="landbtn landbtn-light" onClick={()=>show('Dummy link')}>Learn More</button></div>
   <div className="imageph">IMAGE PLACEHOLDER</div></main></div>}
 
-function HomeSkeleton(){
- const bar=(w,h=12,c='#E7E5EE')=><i className="skelbar" style={{width:w,height:h,background:c}}></i>;
+function Home({calls,go,goView,accept,setDecline,show}){
+ const pending=calls.filter(c=>c.status==='pending'),up=calls.filter(c=>c.status==='upcoming');
+ const stats=[['Earned from calls · Oct','₹24,300','↗ +18% vs September'],['Upcoming calls',String(up.length),'Next: Today, 4:00 PM'],['Needs your response',String(pending.length),'Expire after 48h'],['Profile views','1,000','↗ +12 from last week']];
  return <div className="homepage"><h1>Good afternoon, Aanya</h1><p>Here’s what’s happening with your page today.</p>
-  <div className="skelstats">{[0,1,2,3].map(i=><article key={i}>{bar(104,10,'#DDD8CF')}{bar(72,22)}</article>)}</div>
-  <div className="skelpanels">{[0,1].map(i=><article key={i}>{bar('72%',12,'#DDD8CF')}{bar('52%')}{bar('72%')}{bar('52%')}{bar('72%')}{bar('52%')}</article>)}</div></div>}
+  <section className="statsrow homestats">{stats.map(([a,b,c])=><article key={a}><div className="statinner"><span>{a}</span><b>{b}</b></div><small><em>{c}</em></small></article>)}</section>
+  <div className="homegrid"><div className="homeleft">
+   <h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>{pending.length}</em></h3>
+   {pending.length?pending.map(r=><article className="request184 homereq" key={r.id}><div className="reqtop"><span className="faceavatar"><img src={r.img} alt=""/></span>
+    <div className="reqinfo"><b>{r.name}</b><span className="reqservice"><KindIcon kind={r.kind}/>{r.service}</span><small>{r.when}</small></div>
+    <div className="reqprice"><strong>₹{r.price.toLocaleString('en-IN')}</strong><span className="respondpill">◷ Respond in {r.respond}</span></div></div>
+    <div className="reqfoot"><button className="viewlink" onClick={()=>goView('calls')}>View in Bookings&nbsp;&nbsp;›</button><span className="spacer"/>
+    <button className="declinebtn" onClick={()=>setDecline(r)}>Decline</button><button className="acceptbtn" onClick={()=>accept(r)}>Accept</button></div></article>)
+   :<section className="sidecard homeempty"><b>All caught up</b><p className="muted">No requests waiting. New fan and brand requests will show up here.</p></section>}
+   <h3 className="sectiontitle upcomingtitle">QUICK ACTIONS</h3>
+   <div className="homeactions"><button onClick={()=>goView('calls')}><SideIcon n="Bookings"/><span><b>Bookings</b><small>Requests &amp; upcoming calls</small></span>›</button>
+   <button onClick={()=>goView('availability')}><SideIcon n="Scheduling Posts"/><span><b>Availability</b><small>Hours, prices &amp; unavailable days</small></span>›</button></div>
+  </div><aside className="homeright">
+   <section className="nextcall"><div className="nexthead"><span className="nextpill">Next call</span><small>in 2h 15m</small></div>
+    <div className="nextperson"><span className="kcircle">K</span><div><b>Kabir Singh</b><small>Today · 4:00 PM · Video · 30 min</small></div></div>
+    <button className="joinnow opens" disabled>Opens at 3:50 PM</button><p>You can join 10 minutes before the call.</p></section>
+   <section className="sidecard linkcard2"><h3>Your booking link</h3><p className="muted">One link for everyone — bio, stories, emails, media kit.</p>
+    <div className="linkrow2"><span>🔗&nbsp; creator.link/aisha</span><button onClick={()=>{navigator.clipboard?.writeText('https://creator.link/aisha').catch(()=>{});show('Link copied — creator.link/aisha')}}>Copy</button></div>
+    <button className="previewlink" onClick={()=>show('Booking page preview')}>↗&nbsp; Preview booking page</button></section>
+  </aside></div></div>}
+function ComingSoon({tab,go}){
+ const copy={'Messages':'Fan and brand conversations will live here.','Analytics':'Views, bookings and earnings insights will live here.','Brands & Work':'Brand briefs and collab offers will live here.','DM Automation':'Auto-replies for your DMs will live here.','Scheduling Posts':'Plan and schedule your posts here.','Wallet & Earnings':'Payouts and earnings history will live here.','Learn & Earn':'Guides and creator rewards will live here.'};
+ return <div className="homepage"><h1>{tab}</h1><p>{copy[tab]||'This section is on its way.'}</p>
+  <section className="sidecard homeempty comingsoon"><span className="soonpill">Coming soon</span><b>{tab} is being built</b>
+  <p className="muted">This part of Creators.app isn’t live yet. Bookings and Home are ready to use.</p>
+  <div className="homeactions"><button onClick={()=>go('Bookings')}><SideIcon n="Bookings"/><span><b>Go to Bookings</b><small>Requests &amp; upcoming calls</small></span>›</button>
+  <button onClick={()=>go('Home')}><SideIcon n="Home"/><span><b>Go to Home</b><small>Today at a glance</small></span>›</button></div></section></div>}
 function SideIcon({n}){
  const P={Home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></>,
  Bookings:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></>,
