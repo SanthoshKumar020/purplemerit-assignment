@@ -255,7 +255,7 @@ function Entry(p){
  const submit=e=>{e.preventDefault();const v=p.identity.trim();
   if(p.method==='email'&&!emailOk(v)){setErr('⚠ Please enter a valid email address.');return}
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
-  setErr('');if(p.method==='phone'){if(!v.startsWith('+'))p.setIdentity(cc+' '+v);p.setOtpNext(p.mode==='signin'?'website':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
+  setErr('');if(p.method==='phone'){if(!v.startsWith('+'))p.setIdentity(cc+' '+v);p.setOtpNext(p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
  return <form className="entryform" onSubmit={submit}><div className="entrytop">
   <div className="checkcircle" aria-hidden="true"></div><h2 className="authh">Welcome to Creators.app</h2>
@@ -269,8 +269,8 @@ function Entry(p){
   {err&&<div className="errtxt">{err}</div>}
   <button className="btn48 full entrybtn" disabled={!p.identity.trim()}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
   {p.method==='email'&&<><div className="entrydivider"></div><div className="entrysocial">
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.setModal(p.mode==='signin'?'website':'profile')}}><GoogleG/>Sign in with Google</button>
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.setModal(p.mode==='signin'?'website':'profile')}}><Apple/>Sign in with Apple</button></div></>}
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero'):p.setModal('profile')}}><GoogleG/>Sign in with Google</button>
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div></>}
  </form>}
 function PhoneIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>}
 function MailIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>}
@@ -280,7 +280,7 @@ function Pill({p}){return <div className="idpill"><span>{p.identity}</span><butt
 function EyeIcon({off}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>{off&&<path d="m4 4 16 16"/>}</svg>}
 function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
- return <form className="passform pwlogin" onSubmit={e=>{e.preventDefault();if(['wrong','incorrect'].includes(pw.trim().toLowerCase())){setErr('⚠ Incorrect password. Try again or reset it.');return}p.setModal('website')}}>
+ return <form className="passform pwlogin" onSubmit={e=>{e.preventDefault();if(['wrong','incorrect'].includes(pw.trim().toLowerCase())){setErr('⚠ Incorrect password. Try again or reset it.');return}p.dash('hero')}}>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}><EyeIcon off={show}/></button></div>
@@ -317,7 +317,7 @@ function Otp(p){
    onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
   {err&&<div className="errtxt">{err}</div>}
   <p className="otpresend">Didn’t get a code? {secs?<span>Resend in 00:{String(secs).padStart(2,'0')}</span>:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
-  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'?p.setModal(p.otpNext==='website'?'website':'profile'):setErr("⚠ That code didn't match. Try again.")}>Verify</button>
+  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'?(p.otpNext==='dashboard'?p.dash('hero'):p.setModal('profile')):setErr("⚠ That code didn't match. Try again.")}>Verify</button>
   <p className="demo">Demo code: 123456</p></div>}
 function Profile(p){
  const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState(''),[photoErr,setPhotoErr]=useState(''),[userTouched,setUserTouched]=useState(false);
