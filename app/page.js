@@ -4,19 +4,29 @@ const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunda
 const TIMES=[];for(let h=0;h<24;h++)for(const m of[0,30])TIMES.push(`${h%12||12}:${m?'30':'00'} ${h<12?'AM':'PM'}`);
 const mins=t=>{let[a,b]=t.split(' '),[h,m]=a.split(':').map(Number);if(b==='PM'&&h!==12)h+=12;if(b==='AM'&&h===12)h=0;return h*60+m};
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
-const defaultWeek=()=>DAYS.map((day,i)=>({day,on:i<6,intervals:i<5?[{s:'10:00 AM',e:'1:00 PM'},{s:'3:00 PM',e:'6:00 PM'}]:i===5?[{s:'11:00 AM',e:'2:00 PM'}]:[]}));
+const defaultWeek=()=>[
+{day:'Monday',on:true,intervals:[{s:'10:00 AM',e:'1:00 PM'},{s:'3:00 PM',e:'6:00 PM'}]},
+{day:'Tuesday',on:true,intervals:[{s:'10:00 AM',e:'1:00 PM'},{s:'2:00 PM',e:'6:00 PM'}]},
+{day:'Wednesday',on:true,intervals:[{s:'10:00 AM',e:'6:00 PM'}]},
+{day:'Thursday',on:true,intervals:[{s:'11:00 AM',e:'1:00 PM'},{s:'2:00 PM',e:'6:00 PM'}]},
+{day:'Friday',on:true,intervals:[{s:'10:00 AM',e:'4:00 PM'}]},
+{day:'Saturday',on:true,intervals:[{s:'11:00 AM',e:'2:00 PM'}]},
+{day:'Sunday',on:false,intervals:[]}];
+const editedWeek=()=>defaultWeek().map((d,i)=>i===2?{...d,intervals:[{s:'10:00 AM',e:'2:00 PM'}]}:i===3?{...d,intervals:[{s:'11:00 AM',e:'1:00 PM'}]}:d);
 const IMG={landing:'/images/landing.jpg',priya:'/images/priya.jpg',kabir:'/images/kabir.jpg',ananya:'/images/ananya.jpg',karina:'/images/karina.jpg',aanya:'/images/aanya.jpg',banner:'/images/banner.jpg',market:'/images/market.jpg',travel:'/images/travel.jpg',food:'/images/food.jpg'};
 const seed=[
-{id:1,name:'Priya Sharma',ini:'PS',img:IMG.priya,service:'Video · 30 min',handle:'@priya.wellness · First-time booking',when:'Thu, Oct 8 · 4:00 PM IST',price:1500,status:'pending',respond:'22h',note:'Excited to chat about my wellness routine — first time booking!'},
-{id:2,name:'Kabir Mehta',ini:'KM',img:IMG.kabir,service:'Video · 30 min',handle:'@kabir.creates',when:'Today · 4:00 PM',price:999,status:'upcoming',note:'Quick review of my content plan.'},
-{id:3,name:'Ananya Iyer',ini:'AI',img:IMG.ananya,service:'Video · 30 min',handle:'@ananya.iyer',when:'Tomorrow, 6:30 PM',price:1799,status:'pending',respond:'31h',note:'Growing my channel and pricing my first offer.'}];
+{id:1,name:'Priya Sharma',ini:'P',img:'/images/priya-face.jpg',service:'Video · 30 min',kind:'video',handle:'@priya.wellness · First-time booking',when:'Thu, Oct 8 · 4:00 – 4:30 PM',price:1500,status:'pending',respond:'22h',note:'Excited to chat about my wellness routine — first time booking! I’d love tips on building a morning habit.'},
+{id:2,name:'Rohan Mehta',ini:'R',img:'/images/rohan-face.jpg',service:'Voice · 15 min',kind:'voice',handle:'@rohan.lifts · Booked 2 calls before',when:'Fri, Oct 9 · 11:00 – 11:15 AM',price:800,status:'pending',respond:'40h',note:'Quick fitness Q&A, following up on your last reel.'},
+{id:3,name:'Kabir Singh',ini:'K',img:'/images/kabir-face.jpg',service:'Video · 30 min',kind:'video',handle:'@kabir.creates',when:'Today · 4:00 PM',detail:'4:00 – 4:30 PM · Video · 30 min · ₹1,500',dow:'TODAY',dnum:'5',price:1500,status:'upcoming',starts:'Starts in 8 min',note:'Quick review of my content plan.'},
+{id:4,name:'Ananya Rao',ini:'A',img:'/images/ananya-face.jpg',service:'Voice · 15 min',kind:'voice',handle:'@ananya.rao',when:'Wed · 6:00 PM',detail:'6:00 – 6:15 PM · Voice · 15 min · ₹800',dow:'WED',dnum:'7',price:800,status:'upcoming',note:'Pricing my first offer.'},
+{id:5,name:'Meera Iyer',ini:'M',img:IMG.maya||'/images/maya-avatar.jpg',service:'Video · 30 min',kind:'video',handle:'@meera.iyer',when:'Sat · 12:00 PM',detail:'12:00 – 12:30 PM · Video · 30 min · ₹1,500',dow:'SAT',dnum:'10',price:1500,status:'upcoming',note:'Content plan review.'}];
 const COLORS=[['Purple','#5B2EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#EF4444']];
 const FONTS=['Geist','Figtree','DM Sans','Urbanist'];
 
 export default function Page(){
  const[screen,setScreen]=useState('landing'),[modal,setModal]=useState(null),[mode,setMode]=useState('join');
  const[method,setMethod]=useState('email'),[identity,setIdentity]=useState(''),[otpNext,setOtpNext]=useState('profile');
- const[toast,setToast]=useState(''),[tab,setTab]=useState('Bookings'),[view,setView]=useState('hero');
+ const[toast,setToast]=useState(''),[tab,setTab]=useState('Bookings'),[view,setView]=useState('hero'),[saving,setSaving]=useState(false),[addDemo,setAddDemo]=useState(false),[callState,setCallState]=useState('default'),[afterDecline,setAfterDecline]=useState(false),[menuDemo,setMenuDemo]=useState(false),[notifyCard,setNotifyCard]=useState(null),[homeDemo,setHomeDemo]=useState(false);
  const[week,setWeek]=useState(defaultWeek),[saved,setSaved]=useState(JSON.stringify(defaultWeek()));
  const[unavail,setUnavail]=useState([]),[savedU,setSavedU]=useState('[]');
  const[calls,setCalls]=useState(seed),[copyFrom,setCopyFrom]=useState(null);
@@ -33,13 +43,17 @@ export default function Page(){
   else if(d==='otp'){setMethod('phone');setIdentity('+91 98765 43210');setModal('otp')}
   else if(['password','reset','reset-sent','create-password','profile','crop','website'].includes(d)){setIdentity(d==='create-password'?'new.creator@example.com':'aanya@example.com');setModal(d)}
   else if(d==='building'){setModal('website');setBuilding(true)}
-  else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer'].includes(d)){setScreen('dashboard');
-   setView(d==='availability'||d==='unavailable'||d==='unsaved'?'availability':d==='dashboard'?'hero':'calls');
+  else if(['dashboard','availability','calls','decline','unavailable','unsaved','drawer','addhours','copy','copy-again','saving','saved','live','declined','menu','unsaved-pricing','notify','notify-live','bookings'].includes(d)){setScreen('dashboard');
+   setView(d==='dashboard'?'hero':d==='calls'||d==='decline'||d==='drawer'||d==='live'||d==='declined'||d==='menu'||d==='bookings'?'calls':'availability');if(d==='live')setCallState('live');if(d==='calls')setCallState('soon');if(d==='menu')setMenuDemo(true);if(d==='notify'||d==='notify-live'){setNotifyCard(d==='notify-live'?'live':'soon');setHomeDemo(true)}
+   if(d==='declined'){setCalls(c=>c.map(x=>x.id===1?{...x,status:'declined'}:x));setAfterDecline(true);setToast('Request declined · Priya is refunded ₹1,500');setToastUndo(()=>()=>{setCalls(c=>c.map(x=>x.id===1?{...x,status:'pending'}:x));setAfterDecline(false)})}
    if(d==='decline')setDecline(seed[0]);if(d==='drawer')setDrawer(seed[0]);if(d==='unavailable')setShowUn(true);
-   if(d==='unsaved'){setWeek(w=>w.map((x,i)=>i?x:{...x,intervals:[{s:'10:30 AM',e:'1:00 PM'},x.intervals[1]]}));setUnsaved('Messages')}}},[]);
+   if(d==='addhours')setAddDemo(true);if(d==='copy')setCopyFrom(0);
+   if(d==='copy-again'){setWeek(w=>w.map((x,i)=>i<5?{...x,on:true,intervals:defaultWeek()[0].intervals.map(y=>({...y}))}:x));setCopyFrom(1)}
+   if(d==='saving'||d==='saved'){setWeek(editedWeek());setSaved(JSON.stringify(editedWeek()));if(d==='saving')setSaving(true);else setToast('Availability saved · Your booked calls stay as they are')}
+   if(d==='unsaved'||d==='unsaved-pricing'){setWeek(w=>w.map((x,i)=>i?x:{...x,intervals:[{s:'10:30 AM',e:'1:00 PM'},x.intervals[1]]}));setUnsaved(d==='unsaved-pricing'?'pricing':'Messages')}}},[]);
  const dash=(v='hero',msg)=>{setModal(null);setBuilding(false);setScreen('dashboard');setView(v);if(msg)show(msg)};
- const save=()=>{if(week.some(d=>d.on&&d.intervals.some(iv=>mins(iv.e)<=mins(iv.s)))){show('End time must be after start time');return false}
-  setSaved(JSON.stringify(week));setSavedU(JSON.stringify(unavail));show('Availability saved · Your booked calls stay as they are');return true};
+ const save=()=>{if(saving)return false;if(week.some(d=>d.on&&d.intervals.some(iv=>mins(iv.e)<=mins(iv.s)))){show('End time must be after start time');return false}
+  setSaving(true);setTimeout(()=>{setSaved(JSON.stringify(week));setSavedU(JSON.stringify(unavail));setSaving(false);show('Availability saved · Your booked calls stay as they are')},1100);return true};
  const discard=()=>{setWeek(JSON.parse(saved));setUnavail(JSON.parse(savedU));show('Changes discarded')};
  const nav=t=>{if(dirty&&view==='availability'&&t!=='Bookings'){setUnsaved(t);return}setTab(t)};
  const switchView=v=>{if(dirty&&view==='availability'&&v!==view){setUnsaved('view:'+v);return}setView(v)};
@@ -47,25 +61,29 @@ export default function Page(){
  return <div className="frame1440">
   {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setIdentity('');setModal('entry')}} show={show}/>:<div className="dash">
    <Sidebar tab={tab} nav={nav} show={show}/>
-   <main className="main1100">{tab!=='Bookings'?<div className="placeholder"><h1>{tab}</h1><p>Outside assignment scope — Bookings is built out.</p><button className="btn48" onClick={()=>setTab('Bookings')}>Go to Bookings</button></div>:
+   <main className="main1100">{homeDemo||tab==='Home'?<HomeSkeleton/>:tab!=='Bookings'?<div className="placeholder"><h1>{tab}</h1><p>Outside assignment scope — Bookings is built out.</p><button className="btn48" onClick={()=>setTab('Bookings')}>Go to Bookings</button></div>:
    <Bookings view={view} switchView={switchView} week={week} setWeek={setWeek} unavail={unavail} setUnavail={setUnavail}
     dirty={dirty} save={save} discard={discard} setCopyFrom={setCopyFrom} setShowUn={setShowUn} calls={calls} show={show} setUnsavedPricing={()=>setUnsaved('pricing')}
     accept={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x));show(`Accepted — ${r.name} has been notified`)}}
-    setDecline={setDecline} setDrawer={setDrawer} setLive={setLive} setCancelAll={setCancelAll} travelling={travelling} setTravelling={setTravelling} notify={notify} setNotify={setNotify}/>}</main></div>}
+    setDecline={setDecline} setDrawer={setDrawer} setLive={setLive} setCancelAll={setCancelAll} travelling={travelling} setTravelling={setTravelling} notify={notify} setNotify={setNotify} saving={saving} addDemo={addDemo} copyFrom={copyFrom} callState={callState} afterDecline={afterDecline} menuDemo={menuDemo} cancelOne={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'cancelled'}:x));show(`Call with ${r.name} cancelled · refunded ₹${r.price.toLocaleString('en-IN')}`,()=>setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x)))}}/>}</main></div>}
   {modal&&<Auth {...P}/>}
-  {copyFrom!==null&&<CopyModal week={week} from={copyFrom} close={()=>setCopyFrom(null)} apply={ts=>{setWeek(w=>w.map((d,i)=>ts.includes(i)?{...d,on:week[copyFrom].on,intervals:week[copyFrom].intervals.map(x=>({...x}))}:d));setCopyFrom(null);show(`Copied to ${ts.map(i=>DAYS[i].slice(0,3)).join('–')} · skipped Sun (unavailable)`)}}/>}
+  {copyFrom!==null&&<CopyModal week={week} from={copyFrom} close={()=>setCopyFrom(null)} apply={ts=>{setWeek(w=>w.map((d,i)=>ts.includes(i)?{...d,on:week[copyFrom].on,intervals:week[copyFrom].intervals.map(x=>({...x}))}:d));setCopyFrom(null);show(`Copied ${DAYS[copyFrom]}’s hours to ${ts.map(i=>DAYS[i].slice(0,3)).join(', ')}`)}}/>}
   {showUn&&<UnavailableModal close={()=>setShowUn(false)} add={u=>{setUnavail([...unavail,u]);setShowUn(false);show('Unavailable days blocked')}} show={show} existing={unavail}/>}
-  {unsaved&&<div className="overlay"><div className="modal560 unsaved"><h2>Save changes to availability?</h2><p>{unsaved==='pricing'?'You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost.':'You changed your weekly hours. If you leave now, these changes won’t be saved.'}</p>
-   <div className="rowbtns"><button className="btn48 outline" onClick={()=>{discard();const u=unsaved;setUnsaved(null);if(u.startsWith('view:'))setView(u.slice(5));else if(u!=='pricing')setTab(u)}}>Discard</button>
-   <button className="btn48" onClick={()=>{if(save()){const u=unsaved;setUnsaved(null);if(u.startsWith('view:'))setView(u.slice(5));else if(u!=='pricing')setTab(u)}}}>{unsaved==='pricing'?'Save availability':'Save and leave'}</button></div>
-   <button className="textlink centerlink" onClick={()=>setUnsaved(null)}>{unsaved==='pricing'?'Stay on Availability':'Keep editing'}</button></div></div>}
-  {decline&&<DeclineModal req={decline} close={()=>setDecline(null)} confirm={()=>{setCalls(c=>c.map(x=>x.id===decline.id?{...x,status:'declined'}:x));const r=decline;setDecline(null);show(`Request declined · ${r.name.split(' ')[0]} is refunded ₹${r.price.toLocaleString('en-IN')}`,()=>setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'pending'}:x)))}}/>}
+  {unsaved&&<div className="overlay"><div className="unsavedmodal"><h2>Save changes to availability?</h2><p>{unsaved==='pricing'?'You changed your weekly hours. Save them before you switch to Pricing, or they’ll be lost.':'You changed your weekly hours. If you leave now, these changes won’t be saved.'}</p>
+   <div className="unsavedbtns"><button className="cancelbtn" onClick={()=>{discard();const u=unsaved;setUnsaved(null);if(u.startsWith('view:'))setView(u.slice(5));else if(u!=='pricing')setTab(u)}}>Discard</button>
+   <button className="copyconfirm" onClick={()=>{if(save()){const u=unsaved;setUnsaved(null);if(u.startsWith('view:'))setView(u.slice(5));else if(u!=='pricing')setTab(u)}}}>{unsaved==='pricing'?'Save availability':'Save and leave'}</button></div>
+   <button className="keepediting" onClick={()=>setUnsaved(null)}>{unsaved==='pricing'?'Stay on Availability':'Keep editing'}</button></div></div>}
+  {decline&&<DeclineModal req={decline} close={()=>setDecline(null)} confirm={()=>{setCalls(c=>c.map(x=>x.id===decline.id?{...x,status:'declined'}:x));const r=decline;setDecline(null);setAfterDecline(true);show(`Request declined · ${r.name.split(' ')[0]} is refunded ₹${r.price.toLocaleString('en-IN')}`,()=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'pending'}:x));setAfterDecline(false)})}}/>}
   {drawer&&<Drawer req={drawer} close={()=>setDrawer(null)} accept={()=>{setCalls(c=>c.map(x=>x.id===drawer.id?{...x,status:'upcoming'}:x));setDrawer(null);show(`Accepted — ${drawer.name} has been notified`)}} decline={()=>{setDecline(drawer);setDrawer(null)}} join={()=>{setLive(drawer);setDrawer(null)}}/>}
   {cancelAll&&<div className="overlay" onClick={()=>setCancelAll(false)}><div className="modal560 unsaved" onClick={e=>e.stopPropagation()}><h2>Cancel all upcoming calls?</h2><p>Every upcoming call will be cancelled and each fan refunded in full.</p>
    <div className="rowbtns"><button className="btn48 outline" onClick={()=>setCancelAll(false)}>Keep calls</button>
    <button className="btn48 danger" onClick={()=>{setCalls(c=>c.map(x=>x.status==='upcoming'?{...x,status:'cancelled'}:x));setCancelAll(false);show('All upcoming calls cancelled · fans refunded')}}>Cancel all calls</button></div></div></div>}
   {live&&<LiveCall req={live} close={()=>setLive(null)} show={show}/>}
-  {toast&&<div className="toast">{toast}{toastUndo&&<button onClick={()=>{toastUndo();setToast('');setToastUndo(null)}}>Undo</button>}</div>}
+  {notifyCard&&<div className="notifycard2"><button className="notifyx2" aria-label="Dismiss" title="Dismiss" onClick={()=>setNotifyCard(null)}>×</button>
+   <div className="notifytop"><span className="pcircle">K</span><div><small className={notifyCard==='live'?'livered':''}>{notifyCard==='live'?'● LIVE NOW':'STARTS IN 10 MIN'}</small><b>{notifyCard==='live'?'Kabir is waiting — your call has started':'Your call with Kabir is coming up'}</b><p>Kabir Singh · Video · 30 min</p></div></div>
+   <div className="notifybtns"><button className="cancelbtn" onClick={()=>{setNotifyCard(null);if(notifyCard!=='live')show('We’ll remind you in 5 minutes')}}>{notifyCard==='live'?'Dismiss':'Remind me in 5 min'}</button>
+   <button className={'copyconfirm'+(notifyCard==='live'?' red':'')} onClick={()=>{setNotifyCard(null);setLive(calls[2])}}><KindIcon kind="video"/> {notifyCard==='live'?'Join now':'Open lobby'}</button></div></div>}
+  {toast&&<div className="toast"><span className="toastcheck">✓</span>{toast}{toastUndo&&<button onClick={()=>{toastUndo();setToast('');setToastUndo(null)}}>Undo</button>}</div>}
  </div>}
 
 function Landing({open,show}){
@@ -79,85 +97,143 @@ function Landing({open,show}){
   <button className="landbtn landbtn-light" onClick={()=>show('Dummy link')}>Learn More</button></div>
   <div className="imageph">IMAGE PLACEHOLDER</div></main></div>}
 
+function HomeSkeleton(){
+ const bar=(w,h=12,c='#E7E5EE')=><i className="skelbar" style={{width:w,height:h,background:c}}></i>;
+ return <div className="homepage"><h1>Good afternoon, Aanya</h1><p>Here’s what’s happening with your page today.</p>
+  <div className="skelstats">{[0,1,2,3].map(i=><article key={i}>{bar(104,10,'#DDD8CF')}{bar(72,22)}</article>)}</div>
+  <div className="skelpanels">{[0,1].map(i=><article key={i}>{bar('72%',12,'#DDD8CF')}{bar('52%')}{bar('72%')}{bar('52%')}{bar('72%')}{bar('52%')}</article>)}</div></div>}
+function SideIcon({n}){
+ const P={Home:<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></>,
+ Bookings:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></>,
+ Messages:<><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></>,
+ Analytics:<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></>,
+ 'Brands & Work':<><path d="m11 17 2 2a1 1 0 0 0 1.4 0l3.6-3.6a1 1 0 0 0 0-1.4l-2-2M3 12l4.5-4.5L12 12l4.5-4.5L21 12l-4.6 4.6a2 2 0 0 1-2.8 0L12 15l-1.6 1.6a2 2 0 0 1-2.8 0Z"/></>,
+ 'DM Automation':<><path d="M13 2 4 14h6l-1 8 9-12h-6Z"/></>,
+ 'Scheduling Posts':<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v4l2.5 1.5"/></>,
+ 'Wallet & Earnings':<><path d="M3 7a2 2 0 0 1 2-2h13v3M3 7v10a2 2 0 0 0 2 2h16v-9H5a2 2 0 0 1-2-2Z"/><path d="M16.5 14.5h.01"/></>,
+ 'Learn & Earn':<><path d="M2 5a2 2 0 0 1 2-2h6v16H4a2 2 0 0 0-2 2ZM22 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2Z"/></>};
+ return <svg className="sideicon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[n]}</svg>}
+function GlobeIcon({size=15}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>}
 function Sidebar({tab,nav,show}){
- const groups=[['OVERVIEW',[['⌂','Home'],['▦','Bookings'],['✉','Messages'],['↗','Analytics']]],
- ['MAIN',[['◆','Brands & Work',3],['⚡','DM Automation'],['◷','Scheduling Posts']]],
- ['MORE',[['▣','Wallet & Earnings'],['◉','Learn & Earn']]]];
- return <aside className="sidebar"><div className="sidebrand">Creators.app</div>
-  <div className="yourweb"><span>YOUR WEBSITE</span><button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});show('Link copied — creators.app/aanya')}}><i><img src={IMG.aanya} alt=""/></i>creators.app/aanya <em>›</em></button></div>
+ const groups=[['OVERVIEW',['Home','Bookings','Messages','Analytics']],
+ ['MAIN',[['Brands & Work',3],'DM Automation','Scheduling Posts']],
+ ['MORE',['Wallet & Earnings','Learn & Earn']]];
+ return <aside className="sidebar"><div className="sidebrand"><i aria-hidden="true"></i>Creators.app</div>
+  <div className="yourweb"><span>YOUR WEBSITE</span><button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});show('Link copied — creators.app/aanya')}}><i>AK</i>creators.app/aanya <em>›</em></button></div>
   <nav>{groups.map(([g,items])=><div className="sidegroup" key={g}><div className="grouplabel">{g}</div>
-   {items.map(([ic,n,b])=><button key={n} className={tab===n?'on':''} onClick={()=>nav(n)}><span>{ic}</span>{n}{b&&<em className="badge3">{b}</em>}</button>)}</div>)}</nav>
-  <div className="sideuser"><span className="avatar42"><img src={IMG.karina} alt="Karina Dang"/></span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span>⌄</span></div></aside>}
+   {items.map(it=>{const n=Array.isArray(it)?it[0]:it,b=Array.isArray(it)?it[1]:null;return <button key={n} className={tab===n?'on':''} onClick={()=>nav(n)}><SideIcon n={n}/>{n}{b&&<em className="badge3">{b}</em>}</button>})}</div>)}</nav>
+  <div className="sideuser"><span className="kdavatar">KD</span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span className="sidechevs"><i>⌃</i><i>⌄</i></span></div></aside>}
 
 function Bookings(p){
  if(p.view==='hero')return <div className="bookpage"><Head view={p.view} sw={p.switchView}/>
-  <section className="hero390"><div className="herocopy"><div className="heroeyebrow">BOOKINGS · 1:1 CALLS</div>
-   <h2>Get paid for your time, and let brands come to you</h2><p>Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.</p>
-   <button className="getstarted" onClick={()=>p.switchView('availability')}>Set up bookings ↗</button><div className="herocaption">Takes about 3 minutes. Nothing goes live until you share your link.</div></div>
-   <div className="nikepill">Nike wants a collab call</div><div className="priyacard"><span className="avatar42"><img src={IMG.priya} alt="Priya Sharma"/></span><div><b>Priya Sharma</b><small>Video · 30 min · Thu 6:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button onClick={()=>p.switchView('calls')}>Decline</button><button className="acc" onClick={()=>p.switchView('calls')}>Accept</button></div></div></section>
-  <section className="stepscard"><div className="stepshead"><span><mark>GET STARTED</mark> · 2 STEPS + 2s OPTIONAL</span><span className="stepsprog">0 of 2 done <i><b/></i></span></div><div className="stepscols"><article><em>1</em><div><h3>Set your hours &amp; prices</h3><p>Pick when people can book you and what each call costs — all on one page.</p><button className="btn48 smallbtn" onClick={()=>p.switchView('availability')}>Set hours &amp; prices</button></div></article><article><em>2</em><div><h3>Let AI take brand calls <span className="optpill">Optional</span></h3><p>Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.</p></div></article></div></section></div>;
+  <section className="hero390"><span className="herocircle c1" aria-hidden="true"></span><span className="herocircle c2" aria-hidden="true"></span><span className="herocircle c3" aria-hidden="true"></span>
+   <div className="herocopy"><div className="heroeyebrow">BOOKINGS · 1:1 CALLS</div>
+   <h2>Get paid for your time,<br/>and let brands come to you</h2><p>Fans book paid video or voice calls with you. Brands book calls to talk collabs. You set the hours and prices — and approve every request.</p>
+   <button className="getstarted" onClick={()=>p.switchView('availability')}>Set up bookings <span aria-hidden="true">↗</span></button><div className="herocaption">Takes about 3 minutes. Nothing goes live until you share your link.</div></div>
+   <div className="priyacard"><span className="pcircle">P</span><div className="priyainfo"><b>Priya Sharma</b><small>Video · 30 min · Thu 4:00 PM</small></div><strong>₹1,500</strong><div className="priyabtns"><button onClick={()=>p.switchView('calls')}>Decline</button><button className="acc" onClick={()=>p.switchView('calls')}>Accept</button></div></div>
+   <div className="nikepill"><SideIcon n="Brands & Work"/>Nike wants a collab call</div></section>
+  <section className="stepscard"><div className="stepshead"><span>GET STARTED · 2 STEPS + 2 s OPTIONAL</span><span className="stepsprog"><i></i><i></i>0 of 2 done</span></div><div className="stepscols"><article><em>1</em><h3>Set your hours &amp; prices</h3><p>Pick when people can book you and what each call costs — all on one page.</p><button className="sethoursbtn" onClick={()=>p.switchView('availability')}><SideIcon n="Bookings"/>Set hours &amp; prices</button></article><article><em>2</em><h3>Let AI take brand calls <span className="optpill">Optional</span></h3><p>Your AI agent talks in your voice, finds out budget and timeline, and sends you a summary.</p></article></div></section></div>;
  if(p.view==='availability')return <Availability {...p}/>;
  return <Calls {...p}/>}
 
-function Head({view,sw,save,dirty,pricing}){
- return <header className="pagehead">{view==='availability'&&<button className="backlink" onClick={()=>sw('hero')}>← Bookings</button>}<div><h1>{view==='availability'?'Availability':'Bookings'}</h1>
+function Head({view,sw,save,dirty,pricing,saving,forceActive}){
+ const active=dirty||forceActive;
+ return <header className="pagehead">{view==='availability'&&<button className="backlink" onClick={()=>sw('hero')}>←&nbsp;&nbsp;Bookings</button>}<div><h1>{view==='availability'?'Availability':'Bookings'}</h1>
   <p>{view==='availability'?'Set when people can book you, and what your calls cost.':view==='hero'?'Get booked for 1:1 calls by fans and brands.':'Manage 1:1 call requests from fans and brands, and your upcoming calls.'}</p></div>
-  {view==='availability'?<div className="headright"><span className="tzpill">Asia/Kolkata (IST) ⌄</span><button className={'savebeige'+(dirty?' dirty':'')} onClick={save}>Save availability</button></div>:view==='calls'?<button className="managebtn" onClick={()=>sw('availability')}>Manage availability &amp; Pricing</button>:null}
-  {view!=='hero'&&<div className="tabs">{view==='availability'?<><button className="on">Availability</button><button onClick={pricing}>🏷 Pricing</button></>
-   :<><button className={view==='calls'?'on':''} onClick={()=>sw('calls')}>Calls</button><button onClick={()=>sw('availability')}>Availability</button></>}</div>}</header>}
+  {view==='availability'?<div className="headright"><button className="tzpill" type="button"><GlobeIcon/>Asia/Kolkata (IST)<span aria-hidden="true">⌄</span></button><button className={'savebeige'+(saving?' saving':active?' dirty':'')} disabled={saving||!active} onClick={save}>{saving?<><span className="spinner" aria-hidden="true"></span>Saving...</>:'Save availability'}</button></div>:view==='calls'?<div className="headright callshead"><button className="managebtn" onClick={()=>sw('availability')}><SideIcon n="Bookings"/>Manage availability &amp; Pricing</button><button className="schedulebtn" onClick={()=>sw('availability')}><SideIcon n="Brands & Work"/>Schedule a brand call</button></div>:null}
+  </header>}
 
+function TimeMenu({value,day,week,onPick}){
+ const base=mins(value),opts=[];for(let m=base-60;m<=base+90;m+=30){if(m<0||m>=1440)continue;const h=Math.floor(m/60),mm=m%60;opts.push(`${h%12||12}:${mm?'30':'00'} ${h<12?'AM':'PM'}`)}
+ const inUse=t=>week[day].intervals.some(iv=>mins(iv.s)<=mins(t)&&mins(t)<=mins(iv.e));
+ return <div className="timemenu" role="listbox">{opts.map(t=>{const used=inUse(t)&&t!==value;return <button key={t} type="button" disabled={used} className={t===value?'sel':''} onClick={()=>onPick(t)}>{t}{used&&<small>In use</small>}{t===value&&<span>✓</span>}</button>})}
+  <div className="timemenufoot">Times already in your hours are greyed out.</div></div>}
 function Availability(p){
+ const[draft,setDraft]=useState(p.addDemo?{day:0,s:'7:00 PM',e:'9:00 PM',idx:null,open:'s'}:null);
+ const[rules,setRules]=useState({'Break between calls':'15 min','Notice before a booking':'24 hours','Book up to':'30 days ahead'});
  const upd=(i,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,...patch}:d));
- const updIv=(i,k,patch)=>p.setWeek(w=>w.map((d,j)=>j===i?{...d,intervals:d.intervals.map((iv,x)=>x===k?{...iv,...patch}:iv)}:d));
- return <div className="bookpage"><Head view="availability" sw={p.switchView} save={p.save} dirty={p.dirty} pricing={()=>p.dirty?p.setUnsavedPricing():p.show('Pricing is set with your hours — save availability to update call prices')}/>
- <div className="availgrid"><section className="availleft"><div className="cardhead"><div><h3>Weekly hours</h3><p>Your regular schedule. You can pause, add hours, or block specific days any time.</p></div></div>
-  {p.week.map((d,i)=><div className="dayrow" key={d.day}><label className="switch"><input type="checkbox" checked={d.on} onChange={e=>upd(i,{on:e.target.checked,intervals:e.target.checked&&!d.intervals.length?[{s:'10:00 AM',e:'1:00 PM'}]:d.intervals})}/><i/></label>
-   <b className="dayname">{d.day}</b>
-   {d.on?<div className="intervals">{d.intervals.map((iv,k)=><div className="interval" key={k}>
-     <select aria-label={`${d.day} start time`} value={iv.s} onChange={e=>updIv(i,k,{s:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select><span>–</span>
-     <select aria-label={`${d.day} end time`} className={mins(iv.e)<=mins(iv.s)?'bad':''} value={iv.e} onChange={e=>updIv(i,k,{e:e.target.value})}>{TIMES.map(t=><option key={t}>{t}</option>)}</select>
-     <button className="iconbtn" title="Remove" aria-label={`Remove ${d.day} hours`} onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>🗑</button></div>)}
-     <button className="addhours" onClick={()=>upd(i,{intervals:[...d.intervals,{s:'7:00 PM',e:'9:00 PM'}]})}>+ Add hours</button></div>
-    :<span className="unavailtxt">Unavailable</span>}
-   {d.on&&<button className="copybtn" title="Copy hours" aria-label={`Copy ${d.day} hours`} onClick={()=>p.setCopyFrom(i)}>Copy</button>}</div>)}
-  <div className="hoursnote">ⓘ Changing hours only affects new bookings — calls already booked stay exactly as they are.</div>
-  {p.dirty&&<div className="dirtybar"><span>● Unsaved changes</span><button className="textlink" onClick={p.discard}>Discard</button></div>}
+ const openAdd=i=>{const ivs=p.week[i].intervals,last=ivs.length?mins(ivs[ivs.length-1].e):540;const fmt=m=>{const h=Math.floor(m/60)%24;return `${h%12||12}:${m%60?'30':'00'} ${h<12?'AM':'PM'}`};setDraft({day:i,s:fmt(last+60),e:fmt(last+180),idx:null,open:null})};
+ const confirmDraft=()=>{if(mins(draft.e)<=mins(draft.s)){p.show('End time must be after start time');return}
+  const ivs=p.week[draft.day].intervals.filter((_,x)=>x!==draft.idx);
+  if(ivs.some(iv=>mins(draft.s)<mins(iv.e)&&mins(draft.e)>mins(iv.s))){p.show('That overlaps hours already on '+DAYS[draft.day]);return}
+  upd(draft.day,{on:true,intervals:[...ivs,{s:draft.s,e:draft.e}].sort((a,b)=>mins(a.s)-mins(b.s))});setDraft(null)};
+ const fmtIv=iv=>`${iv.e.slice(-2)===iv.s.slice(-2)?iv.s.slice(0,-3):iv.s} – ${iv.e}`;
+ return <div className="bookpage availpage"><Head view="availability" sw={p.switchView} save={p.save} dirty={p.dirty} saving={p.saving} forceActive={!!draft||p.copyFrom!==null} pricing={()=>p.dirty?p.setUnsavedPricing():p.show('Pricing is set with your hours — save availability to update call prices')}/>
+ <div className="availgrid"><section className="availleft"><div className="cardhead"><h3>Weekly hours</h3><p>Set when you’re free. Fans and brands book from these hours — you approve every request. Brand calls follow your AI agent’s hours while it’s on.</p></div>
+  {p.week.map((d,i)=><div className={'dayrow'+(draft&&draft.day===i?' drafting':'')} key={d.day}><label className="switch"><input type="checkbox" checked={d.on} onChange={e=>upd(i,{on:e.target.checked,intervals:e.target.checked&&!d.intervals.length?[{s:'10:00 AM',e:'1:00 PM'}]:d.intervals})}/><i/></label>
+   <b className={'dayname'+(d.on?'':' off')}>{d.day}</b>
+   <div className="intervals">{d.on&&d.intervals.map((iv,k)=><span className="intervalpill" key={k}><button type="button" onClick={()=>setDraft({day:i,s:iv.s,e:iv.e,idx:k,open:null})}>{fmtIv(iv)}</button><button type="button" className="ivdel" aria-label={`Remove ${d.day} ${fmtIv(iv)}`} title="Remove" onClick={()=>upd(i,{intervals:d.intervals.filter((_,x)=>x!==k)})}>×</button></span>)}
+    {d.on&&!(draft&&draft.day===i&&draft.idx===null)&&<button type="button" className="plusbtn" aria-label={`Add hours on ${d.day}`} title="Add hours" onClick={()=>openAdd(i)}>+</button>}
+    {!d.on&&<span className="unavailtxt">Unavailable</span>}
+    {draft&&draft.day===i&&<div className="draftrow">
+     <span className="draftfield"><button type="button" className={'draftbtn'+(draft.open==='s'?' open':'')} onClick={()=>setDraft({...draft,open:draft.open==='s'?null:'s'})}>{draft.s}<span>⌄</span></button>
+      {draft.open==='s'&&<TimeMenu value={draft.s} day={i} week={p.week} onPick={t=>setDraft({...draft,s:t,open:null})}/>}</span>
+     <span className="draftdash">–</span>
+     <span className="draftfield"><button type="button" className={'draftbtn'+(draft.open==='e'?' open':'')} onClick={()=>setDraft({...draft,open:draft.open==='e'?null:'e'})}>{draft.e}<span>⌄</span></button>
+      {draft.open==='e'&&<TimeMenu value={draft.e} day={i} week={p.week} onPick={t=>setDraft({...draft,e:t,open:null})}/>}</span>
+     <button type="button" className="draftcheck" aria-label="Confirm hours" title="Confirm" onClick={confirmDraft}>✓</button>
+     <button type="button" className="draftx" aria-label="Cancel" title="Cancel" onClick={()=>setDraft(null)}>×</button></div>}
+   </div>
+   <button className={'copybtn'+(p.copyFrom===i?' active':'')} title="Copy hours" aria-label={`Copy ${d.day} hours`} onClick={()=>p.setCopyFrom(i)}>Copy</button></div>)}
+  <div className="hoursnote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10v-5Z"/></svg><span>Changes to your hours only apply to new bookings — calls already booked won’t change. Every request needs your approval, and unanswered requests expire after 48h or 2h before the call.</span></div>
+  {p.dirty&&!p.saving&&<div className="dirtybar"><span>● Unsaved changes</span><button className="textlink" onClick={p.discard}>Discard</button></div>}
  </section>
- <aside className="availright"><section className="sidecard bartercard"><h3>Barter collaborations</h3><p className="muted">Let brands offer products or services instead of cash for a call.</p><div className="rulerow"><span>Available to you — under 10,000 Instagram followers</span></div></section><section className="sidecard rulescard"><h3>Booking rules</h3>
-   {[['Minimum notice','2 hours'],['Buffer between calls','15 min'],['Max bookings / day','6']].map(([a,b])=><div className="rulerow" key={a}><span>{a}</span><b className="rulepill">{b}</b></div>)}
-   <button className="resetlink" onClick={()=>p.show('Booking rules reset to recommended')}>Reset to recommended</button></section>
-  <section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted" style={{marginBottom:14}}>Block days you’re travelling or taking a break.</p>{p.travelling&&<div className="travrow"><span><small>OCT 15–18</small><b>Travelling</b><small>Unavailable all day</small></span><button aria-label="Remove Travelling unavailable days" title="Remove" onClick={()=>{p.setTravelling(false);p.show('Travelling block removed')}}>×</button></div>}
-   {p.unavail.map((u,i)=><div className="datechip" key={i}>{u.date}{u.label?' · '+u.label:''}<button aria-label={`Remove ${u.date}`} title="Remove" onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>✕</button></div>)}
-   <button className="btn48 outline full" onClick={()=>p.setShowUn(true)}>+ Add unavailable days</button></section>
-  </aside></div></div>}
+ <aside className="availright"><section className="sidecard uncard"><h3>Unavailable days</h3><p className="muted">No one can book you on these days. If your AI agent is on, it still takes brand calls.</p>
+   {p.travelling&&<div className="travrow"><span className="travdate"><small>OCT</small><b>15–18</b></span><span className="travinfo"><b>Travelling</b><small>Unavailable all day</small></span><button aria-label="Remove Travelling unavailable days" title="Remove" onClick={()=>{p.setTravelling(false);p.show('Travelling block removed')}}>×</button></div>}
+   {p.unavail.map((u,i)=><div className="travrow" key={i}><span className="travdate"><small>OCT</small><b>{u.range||u.date}</b></span><span className="travinfo"><b>{u.label||'Unavailable'}</b><small>Unavailable all day</small></span><button aria-label={`Remove ${u.label||u.date}`} title="Remove" onClick={()=>p.setUnavail(p.unavail.filter((_,x)=>x!==i))}>×</button></div>)}
+   <button className="addunbtn" onClick={()=>p.setShowUn(true)}>Add unavailable days</button></section>
+  <section className="sidecard rulescard"><h3>Booking rules</h3><p className="muted">Recommended settings — most creators keep these.</p>
+   {[['Break between calls',['5 min','15 min','30 min','1 hour']],['Notice before a booking',['2 hours','12 hours','24 hours','48 hours']],['Book up to',['7 days ahead','14 days ahead','30 days ahead','60 days ahead']]].map(([a,opts])=><div className="rulerow" key={a}><span>{a}</span>
+    <select aria-label={a} value={rules[a]} onChange={e=>setRules({...rules,[a]:e.target.value})}>{opts.map(o=><option key={o}>{o}</option>)}</select></div>)}
+   <button className="resetlink" onClick={()=>{setRules({'Break between calls':'15 min','Notice before a booking':'24 hours','Book up to':'30 days ahead'});p.show('Booking rules reset to recommended')}}>Reset to recommended</button></section>
+  <section className="sidecard bartercard"><h3>Barter collaborations</h3><p className="muted">Whether brands can offer you a product-exchange deal instead of a paid one — based on your Instagram follower count.</p>
+   <div className="barteravail"><span aria-hidden="true">●</span>Available to you — under 10,000 Instagram followers</div>
+   <p className="muted barnote">AI never takes a barter call, even if your AI agent is on. You’ll handle those yourself.</p></section>
+  </aside></div>
+  <div className="bookingpill"><GlobeIcon size={17}/><span><small>Your booking page</small><b>creator.link/aisha</b></span>
+   <button className="pillcopy" onClick={()=>{navigator.clipboard?.writeText('https://creator.link/aisha').catch(()=>{});p.show('Link copied — creator.link/aisha')}}>Copy</button>
+   <button className="pillopen" onClick={()=>p.show('Booking page preview')}>↗&nbsp; Open</button></div></div>}
 
+function KindIcon({kind}){return kind==='voice'
+ ?<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+ :<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-3v10l-7-3"/></svg>}
 function Calls(p){
+ const[menu,setMenu]=useState(p.menuDemo?3:null);
  const pending=p.calls.filter(c=>c.status==='pending'),up=p.calls.filter(c=>c.status==='upcoming');
- return <div className="bookpage"><Head view="calls" sw={p.switchView}/>
- <section className="statsrow">{[['Pending requests','3','+2 from last week'],['Upcoming calls','5','+12 from last week'],['Earnings this month','₹18,450','+8% from last month'],['Profile views','1,240','+12 from last week']].map(([a,b,c])=><article key={a}><span>{a}</span><b>{b}</b><small>{c}</small></article>)}</section>
- <div className="callsgrid"><div className="callsleft"><div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>2</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
-  {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="avatar42"><img src={r.img} alt={r.name}/></span>
-   <div><b>{r.name}</b><small>{r.service}</small><small>{r.handle}</small></div>
-   <div className="reqprice"><strong>₹{r.price.toLocaleString('en-IN')}</strong><span>◷ Respond in {r.respond}</span></div></div>
-   <div className="reqdate">{r.when}</div><p className="notepill">“{r.note}”</p><div className="reqfoot">
-   <button className="viewlink" onClick={()=>p.setDrawer(r)}>View details</button>
-   <button className="btn48 outline smallbtn" onClick={()=>p.setDecline(r)}>Decline</button>
-   <button className="btn48 smallbtn" onClick={()=>p.accept(r)}>Accept</button></div></article>)}
-  {p.calls.filter(c=>c.status==='declined').map(r=><div className="declinedrow" key={r.id}>{r.name} · Declined · refunded ₹{r.price.toLocaleString('en-IN')}</div>)}
-  <h3 className="sectiontitle">Upcoming <em>3</em></h3>
-  {up.map(r=><article className="upcoming88" key={r.id}><div className="dateblock"><small>Today</small><b>4:00</b></div><span className="avatar42"><img src={r.img} alt={r.name}/></span><div><b>{r.name}</b><small>{r.when} · {r.service} · ₹{r.price.toLocaleString('en-IN')}</small></div>
-   <span className="startsin">Started 2 min ago</span><button className="btn48 outline smallbtn" onClick={()=>p.setDrawer(r)}>Details</button><button className="iconbtn" aria-label={`More options for ${r.name}`} title="More options">•••</button></article>)}
+ return <div className="bookpage callspage"><Head view="calls" sw={p.switchView}/>
+ <section className="statsrow">{['Total live streams','Total video calls','Total audio calls','Total bookings'].map(a=><article key={a}><div className="statinner"><span><i className="radioicon" aria-hidden="true">((•))</i>{a}</span><b>1,000</b></div><small><em>↗ +12</em> from last week</small></article>)}</section>
+ <div className="pastrow"><button className="pastcalls" onClick={()=>p.show('Past calls')}>Past calls&nbsp;&nbsp;›</button></div>
+ <div className="callsgrid"><div className="callsleft"><div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>{pending.length}</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
+  {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="faceavatar"><img src={r.img} alt=""/></span>
+   <div className="reqinfo"><b>{r.name}</b><span className="reqservice"><KindIcon kind={r.kind}/>{r.service}</span><small>{r.handle}</small></div>
+   <div className="reqprice"><strong>₹{r.price.toLocaleString('en-IN')}</strong><span className="respondpill">◷ Respond in {r.respond}</span></div></div>
+   <div className="reqdate"><SideIcon n="Bookings"/>{r.when}</div>{r.id===1&&p.callState==='default'&&<div className="reqnote">◷&nbsp; 1 other request for this time · the first one you accept gets the slot</div>}<div className="reqfoot">
+   <button className="viewlink" onClick={()=>p.setDrawer(r)}>View details&nbsp;&nbsp;›</button><span className="spacer"/>
+   <button className="declinebtn" onClick={()=>p.setDecline(r)}>Decline</button>
+   <button className="acceptbtn" onClick={()=>p.accept(r)}>Accept</button></div></article>)}
+  <h3 className="sectiontitle upcomingtitle">UPCOMING <em>{up.length}</em></h3>
+  <section className="upcomingcard">{up.map((r,i)=><article className="upcomingrow" key={r.id}><div className={'dateblock'+(i===0?' today':'')}><small>{r.dow}</small><b>{r.dnum}</b></div><span className="faceavatar"><img src={r.img} alt=""/></span>
+   <div className="upinfo"><b>{r.name}</b><small><KindIcon kind={r.kind}/>{r.detail}</small></div>
+   {i===0&&p.callState==='live'?<span className="livepill2">● Live</span>:i===0&&p.callState==='soon'?<span className="startspill">◷ Starts in 8 min</span>:i===0?<span className="startstext">◷ Starts in 2h 15m</span>:null}
+   {i===0&&p.callState!=='default'?<button className={'joinbtn2'+(p.callState==='live'?' red':'')} onClick={()=>p.setLive(r)}><KindIcon kind="video"/>{p.callState==='live'?'Join now':'Join'}</button>:i===0?null:<button className="detailsbtn" onClick={()=>p.setDrawer(r)}>Details</button>}
+   <span className="menuwrap"><button className="dotsbtn" aria-label={`More options for ${r.name}`} title="More options" onClick={()=>setMenu(menu===r.id?null:r.id)}>···</button>
+   {menu===r.id&&<span className="moremenu"><button onClick={()=>{setMenu(null);p.cancelOne(r)}}>Cancel call</button>
+   <button onClick={()=>{setMenu(null);p.show(`Reschedule link sent to ${r.name}`)}}>Reschedule</button>
+   <button className="danger" onClick={()=>{setMenu(null);p.setCancelAll(true)}}>Cancel all upcoming calls</button></span>}</span></article>)}</section>
   <button className="cancelall" onClick={()=>p.setCancelAll(true)}>Cancel all upcoming calls</button></div>
- <aside className="callsright">{p.notify&&<div className="notifycard"><div><b>Upcoming call</b><small>Kabir Mehta · 30 min call · Starts in 15 min</small></div>
-   <button onClick={()=>p.setLive(p.calls[1])}>Join</button><button className="notifyx" aria-label="Dismiss notification" onClick={()=>p.setNotify(false)}>×</button></div>}
-  <div className="nextcall"><span className="livepill">● Live now</span><h3>Next call</h3>
-  <div className="nextperson"><span className="avatar42 light"><img src={IMG.kabir} alt="Kabir Mehta"/></span><div><b>Kabir Mehta</b><small>Today · 4:00 PM · Video · 30 min</small><small>Started 2 min ago</small></div></div>
-  <p>Kabir is waiting for you.</p><button className="joinnow" onClick={()=>p.setLive(p.calls[1])}>Join now</button>
-  <button className="viewdetails" onClick={()=>p.setDrawer(p.calls[1])}>View details</button></div>
-  <section className="sidecard aicard"><p>Your AI agent spoke with 2 brands — Zomato and Lenskart</p><button className="viewlink" onClick={()=>p.show('AI brand call summaries')}>View ›</button></section>
-  <section className="sidecard linkcard"><h3>Your booking link</h3><div className="linkrow"><span>creators.app/aanya</span>
-   <button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});p.show('Link copied — creators.app/aanya')}}>Copy</button></div>
-   <button className="viewlink" onClick={()=>p.show('Booking page preview')}>Preview booking page</button></section></aside></div></div>}
+ <aside className="callsright">{p.afterDecline&&<><div className="summarygrid">
+   <section className="summarycard"><span>🔔 Needs your response</span><b>03</b><small>2 from fans · 2 from brands</small></section>
+   <section className="summarycard"><span>▦ Upcoming this week</span><b>05</b><small>Next: Today, 4:00 PM</small></section></div>
+   <section className="summarycard earned"><span>▣ Earned from calls · Oct</span><b>₹24,300</b><small>+18% vs September</small></section></>}
+  <section className="nextcall"><div className="nexthead"><span className="nextpill">{p.callState==='live'?'Live now':'Next call'}</span><small>{p.callState==='live'?'Started 2 min ago':p.callState==='soon'?'in 8 min':'in 2h 15m'}</small></div>
+  <div className="nextperson"><span className="kcircle">K</span><div><b>Kabir Singh</b><small>Today · 4:00 PM · Video · 30 min</small></div></div>
+  <button className={'joinnow'+(p.callState==='live'?' red':p.callState==='default'?' opens':'')} disabled={p.callState==='default'} onClick={()=>p.setLive(up[0]||p.calls[2])}>{p.callState==='live'?'Join now':p.callState==='soon'?'Join call':'Opens at 3:50 PM'}</button>
+  <p>{p.callState==='live'?'Kabir is waiting for you.':p.callState==='soon'?'Check your camera and mic in the lobby before Kabir joins.':'You can join 10 minutes before the call.'}</p></section>
+  <section className="sidecard aicard"><span className="sparkle" aria-hidden="true">✦</span><p>Your AI agent spoke with 2 brands — Zomato and Lenskart</p><button className="viewall" onClick={()=>p.show('AI brand call summaries')}>View all&nbsp;&nbsp;›</button></section>
+  <section className="sidecard linkcard2"><h3>Your booking link</h3><p className="muted">One link for everyone — bio, stories, emails, media kit. Fans and brands book from the same hours and tell us who they are when booking.</p>
+   <div className="linkrow2"><span>🔗&nbsp; creator.link/aisha</span><button onClick={()=>{navigator.clipboard?.writeText('https://creator.link/aisha').catch(()=>{});p.show('Link copied — creator.link/aisha')}}>Copy</button></div>
+   <button className="previewlink" onClick={()=>p.show('Booking page preview')}>↗&nbsp; Preview booking page</button></section>
+  </aside></div></div>}
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:'entry',crop:'profile',website:'profile'}[p.modal];
@@ -350,58 +426,84 @@ function Building(p){
   <h2 className="authh">Building your website</h2><p className="authsub">Publishing creators.app/{p.profile.user||'aanya'}…</p></div>}
 
 function CopyModal({week,from,close,apply}){
- const[targets,setTargets]=useState([1,2,3,4,5].filter(i=>i!==from&&week[i].on));
- const toggle=i=>setTargets(t=>t.includes(i)?t.filter(x=>x!==i):[...t,i]);
- return <div className="overlay" onClick={close}><div className="modal560 copymodal" onClick={e=>e.stopPropagation()}>
-  <h2>Copy {DAYS[from]}’s hours to</h2>
-  {DAYS.map((d,i)=>i!==from&&<label key={d} className={'copyrow'+(i===6?' disabled':'')}>
-   <input type="checkbox" disabled={i===6} checked={targets.includes(i)} onChange={()=>toggle(i)}/>{d}{i===6&&<small>Unavailable</small>}</label>)}
-  <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
-  <button className="btn48" disabled={!targets.length} onClick={()=>apply(targets)}>Apply</button></div></div></div>}
+ const same=i=>week[i].on===week[from].on&&JSON.stringify(week[i].intervals)===JSON.stringify(week[from].intervals);
+ const sameDays=DAYS.map((d,i)=>i).filter(i=>i!==from&&same(i));
+ const[targets,setTargets]=useState(()=>{const wk=[0,1,2,3,4].filter(i=>i!==from&&!same(i));return wk.length?wk:[5].filter(i=>i!==from&&!same(i))});
+ const toggle=i=>setTargets(t=>t.includes(i)?t.filter(x=>x!==i):[...t,i].sort());
+ const fmt=iv=>`${iv.s} – ${iv.e.replace(/ (AM|PM)$/,m=>iv.s.endsWith(m.trim())?'':m)}`;
+ const list=arr=>{const n=arr.map(i=>DAYS[i].slice(0,3));return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0]};
+ return <div className="copyoverlay" onClick={close}><div className="copypop" style={{top:Math.min(356+from*72,560)}} onClick={e=>e.stopPropagation()}>
+  <h3>Copy {DAYS[from]}’s hours to</h3><p className="copytimes">{week[from].intervals.map(fmt).join(', ')||'Unavailable'}</p>
+  {sameDays.length>0&&<div className="samebanner">{list(sameDays)} already have these hours — nothing to copy there.</div>}
+  {DAYS.map((d,i)=>i!==from&&<label key={d} className={'copyrow2'+(same(i)?' same':'')}>
+   <input type="checkbox" disabled={same(i)} checked={same(i)||targets.includes(i)} onChange={()=>toggle(i)}/><i aria-hidden="true">{(same(i)||targets.includes(i))?'✓':''}</i>{d}
+   {same(i)?<small>Same hours</small>:!week[i].on&&<small>Turns it on</small>}</label>)}
+  <p className="copyreplace">Replaces the hours on the days you pick.</p>
+  <div className="copybtns"><button className="cancelbtn" onClick={close}>Cancel</button>
+  <button className="copyconfirm" disabled={!targets.length} onClick={()=>apply(targets)}>{targets.length===1?`Copy to ${DAYS[targets[0]]}`:`Copy to ${targets.length} days`}</button></div></div></div>}
 function UnavailableModal({close,add,show,existing}){
- const[date,setDate]=useState(''),[end,setEnd]=useState(''),[label,setLabel]=useState('');
- const now=new Date(),[cur,setCur]=useState(new Date(now.getFullYear(),now.getMonth(),1));
- const days=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(),first=new Date(cur.getFullYear(),cur.getMonth(),1).getDay();
- const iso=d=>`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
- const pick=d=>{const v=iso(d);if(!date||end||v<date){setDate(v);setEnd('')}else setEnd(v)};
- return <div className="overlay" onClick={close}><div className="modal560 unmodal" onClick={e=>e.stopPropagation()}>
-  <h2>Add unavailable days</h2><p>Fans won’t be able to book you on these days.</p>
-  <div className="calhead"><button onClick={()=>setCur(new Date(cur.getFullYear(),cur.getMonth()-1,1))}>‹</button>
+ const[start,setStart]=useState(20),[end,setEnd]=useState(22),[label,setLabel]=useState('Goa shoot');
+ const[cur,setCur]=useState(new Date(2026,9,1));
+ const y=cur.getFullYear(),mo=cur.getMonth(),days=new Date(y,mo+1,0).getDate();
+ const first=(new Date(y,mo,1).getDay()+6)%7; // Monday-first
+ const isOct=y===2026&&mo===9;
+ const blocked=d=>isOct&&d>=15&&d<=18, past=d=>isOct&&d<12;
+ const pick=d=>{if(blocked(d)||past(d))return;if(start===null||end!==null||d<start){setStart(d);setEnd(null)}else setEnd(d)};
+ const dow=d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y,mo,d).getDay()];
+ const mon=cur.toLocaleString('en',{month:'short'});
+ const n=end?end-start+1:1, warn=isOct&&start!==null&&start<=22&&(end||start)>=21;
+ return <div className="overlay unoverlay" onClick={close}><div className="unmodal2" onClick={e=>e.stopPropagation()}>
+  <button className="unx" aria-label="Close" title="Close" onClick={close}>×</button>
+  <h2>Add unavailable days</h2><p className="unsub">Pick the days you’re not available. No one can book you on these days.</p>
+  <div className="calbox"><div className="calhead2"><button aria-label="Previous month" onClick={()=>setCur(new Date(y,mo-1,1))}>‹</button>
    <b>{cur.toLocaleString('en',{month:'long',year:'numeric'})}</b>
-   <button onClick={()=>setCur(new Date(cur.getFullYear(),cur.getMonth()+1,1))}>›</button></div>
-  <div className="calendar">{['S','M','T','W','T','F','S'].map((d,i)=><span key={i} className="caldow">{d}</span>)}
+   <button aria-label="Next month" onClick={()=>setCur(new Date(y,mo+1,1))}>›</button></div>
+   <div className="calendar2">{['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=><span key={d} className="caldow2">{d}</span>)}
    {Array(first).fill(0).map((_,i)=><span key={'e'+i}/>)}
-   {Array.from({length:days},(_,i)=>i+1).map(d=>{const v=iso(d),past=v<now.toISOString().slice(0,10);return <button key={d} disabled={past} className={v===date||v===end?'on':date&&end&&v>date&&v<end?'range':''} onClick={()=>pick(d)}>{d}</button>})}</div>
-  {date&&<p className="rangetxt">{end?`${date} – ${end}`:`${date} · pick an end date for a range`}</p>}
-  <label className="flabel">Reason (optional)</label>
-  <input className="input54" placeholder="e.g. Holiday" value={label} onChange={e=>setLabel(e.target.value)}/>
-  <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
-  <button className="btn48" disabled={!date} onClick={()=>{const v=end?`${date} – ${end}`:date;if(existing.some(u=>u.date===v))return show('That date is already blocked');add({date:v,label})}}>Block days</button></div></div></div>}
+   {Array.from({length:days},(_,i)=>i+1).map(d=>{const inR=start!==null&&end!==null&&d>start&&d<end;
+    return <button key={d} disabled={blocked(d)||past(d)} className={(d===start?'selstart ':'')+(d===end?'selend ':'')+(inR?'inrange ':'')+(blocked(d)||past(d)?'grey':'')} onClick={()=>pick(d)}>{d}</button>})}</div>
+   {isOct&&<p className="calnote">Oct 15–18 is already unavailable (Travelling)</p>}</div>
+  {start!==null&&<div className="rangesummary"><SideIcon n="Bookings"/>{dow(start)}, {mon} {start}{end?` – ${dow(end)}, ${mon} ${end}`:''} · {n} day{n>1?'s':''} unavailable</div>}
+  <label className="unlabel">Note for yourself (optional)</label>
+  <input className="uninput" value={label} onChange={e=>setLabel(e.target.value)} placeholder="e.g. Goa shoot"/>
+  {warn&&<div className="warnbox"><b>⚠&nbsp; 2 booked calls fall on these days</b>
+   <div className="warnrow"><b>Ananya Rao</b><span>Wed, Oct 21 · 6:00 PM · Voice</span></div>
+   <div className="warnrow"><b>Mamaearth</b><span>Thu, Oct 22 · 2:00 PM · Video</span></div>
+   <p>These calls stay booked. If you can’t make one, cancel it from Upcoming — they’ll get your booking link to pick another time.</p></div>}
+  <div className="unbtns"><button className="cancelbtn" onClick={close}>Cancel</button>
+  <button className="copyconfirm" disabled={start===null} onClick={()=>{const range=end?`${start}–${end}`:`${start}`;if(existing.some(u=>u.range===range))return show('Those days are already blocked');add({date:`OCT ${range}`,range,label})}}>Add unavailable days</button></div></div></div>}
 function DeclineModal({req,close,confirm}){
- const[reason,setReason]=useState('I’m unavailable at this time'),[msg,setMsg]=useState('');
- return <div className="overlay" onClick={close}><div className="modal560 declinemodal" onClick={e=>e.stopPropagation()}>
-  <h2>Decline {req.name.split(' ')[0]}’s request?</h2><p>{req.when} · {req.service} · ₹{req.price.toLocaleString('en-IN')}</p>
-  <label className="flabel">Reason</label><div className="reasonchips">{['I’m unavailable at this time','Not the right fit','Other'].map(r=><button type="button" key={r} className={reason===r?'on':''} onClick={()=>setReason(r)}>{r}</button>)}</div>
-  <label className="flabel">Message <span className="muted">(optional)</span></label>
-  <textarea maxLength={300} placeholder="Add a message (optional)…" value={msg} onChange={e=>setMsg(e.target.value)}/>
-  <div className="charcount">{msg.length}/300</div>
-  <div className="refundnote">{req.name.split(' ')[0]} will be notified and refunded ₹{req.price.toLocaleString('en-IN')} automatically.</div>
-  <div className="rowbtns"><button className="btn48 outline" onClick={close}>Cancel</button>
-  <button className="btn48 danger" onClick={confirm}>Decline request</button></div></div></div>}
+ const[reason,setReason]=useState('I’m not available then'),[msg,setMsg]=useState(''),[sendLink,setSendLink]=useState(true);
+ const first=req.name.split(' ')[0];
+ return <div className="overlay" onClick={close}><div className="declinemodal2" onClick={e=>e.stopPropagation()}>
+  <button className="unx" aria-label="Close" title="Close" onClick={close}>×</button>
+  <h2>Decline {first}’s request?</h2><p className="declinesub">{req.when.split(' – ')[0]} PM · {req.service} · ₹{req.price.toLocaleString('en-IN')}</p>
+  <label className="unlabel">Reason</label>
+  <div className="reasonchips">{['I’m not available then','Not something I offer','Fully booked this week','Other'].map(r=><button type="button" key={r} className={reason===r?'on':''} onClick={()=>setReason(r)}>{r}</button>)}</div>
+  <label className="unlabel">Message for {first} <span className="optgrey">(optional)</span></label>
+  <p className="msghint">{first} will see this. A short note on why helps.</p>
+  <div className="msgwrap"><textarea maxLength={300} placeholder={`e.g. “So sorry ${first}, I’m travelling that day — would love to chat another time!”`} value={msg} onChange={e=>setMsg(e.target.value)}/>
+  <span className="charcount2">{msg.length} / 300</span></div>
+  <label className="sendlinkrow"><input type="checkbox" checked={sendLink} onChange={e=>setSendLink(e.target.checked)}/><i aria-hidden="true">{sendLink?'✓':''}</i>
+   <span><b>Send my booking link so {first} can pick another time</b><small>They’ll see your open times for the next 30 days.</small></span></label>
+  <div className="refundnote2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>{first} gets her ₹{req.price.toLocaleString('en-IN')} back automatically. The slot opens up for others.</div>
+  <div className="unbtns"><button className="cancelbtn" onClick={close}>Cancel</button>
+  <button className="declineconfirm" onClick={confirm}>Decline request</button></div></div></div>}
 function Drawer({req,close,accept,decline,join}){
+ const first=req.name.split(' ')[0];
  return <div className="overlay drawerbg" onClick={close}><aside className="drawer500" onClick={e=>e.stopPropagation()}>
-  <button className="xbtn" aria-label="Close details" title="Close" onClick={close}>✕</button><span className="avatar42 big"><img src={req.img} alt={req.name}/></span>
-  <h2>{req.name}</h2><p className="muted">{req.handle} · Fan since Aug 2026</p>
-  <div className="drawerpills"><span>First-time booking</span>{req.respond&&<span className="amber">◷ Respond in {req.respond}</span>}</div>
+  <button className="xbtn" aria-label="Close details" title="Close" onClick={close}>×</button>
+  <div className="drawerhead"><span className="draweravatar">{req.ini}</span><div><h2>{req.name}</h2>
+   <p className="drawerhandle">{req.handle.split(' · ')[0]} · Fan since Aug 2026</p>
+   <div className="drawerpills"><span>{req.id===1?'First-time booking':req.handle.split(' · ')[1]||'Returning fan'}</span>{req.respond&&<span className="amber">◷ Respond in {req.respond}</span>}</div></div></div>
   <div className="drawerrows">
-  <div><span>Call</span><b>{req.service.replace('·','call ·')}</b></div>
-  <div><span>When</span><b>{req.when}</b><small>1 other request for this time — the first one you accept gets the slot</small></div>
-  <div><span>Payment</span><b>₹{req.price.toLocaleString('en-IN')} paid</b><small>Held safely until you accept. Refunded to {req.name.split(' ')[0]} automatically if you decline.</small></div>
-  <div><span>Status</span><b>{req.status[0].toUpperCase()+req.status.slice(1)}</b></div></div>
-  <h3>Message from {req.name.split(' ')[0]}</h3><p className="notebox">“{req.note}”</p>
-  {req.status==='pending'?<div className="rowbtns"><button className="btn48 outline" onClick={decline}>Decline</button>
-  <button className="btn48" onClick={accept}>Accept</button></div>
-  :req.status==='upcoming'&&<div className="rowbtns"><button className="btn48 danger" onClick={join}>Join now</button></div>}</aside></div>}
+  <div><span className="rowicon"><KindIcon kind={req.kind}/></span><div><small>Call</small><b>{req.service.replace('·','call ·')}</b></div></div>
+  <div><span className="rowicon"><SideIcon n="Bookings"/></span><div><small>When</small><b>{req.when}{req.status==='pending'?' IST':''}</b>{req.id===1&&<p>1 other request for this time — the first one you accept gets the slot</p>}</div></div>
+  <div><span className="rowicon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><div><small>Payment</small><b>₹{req.price.toLocaleString('en-IN')} paid</b><p>Held safely until you accept. Refunded to {first} automatically if you decline.</p></div></div></div>
+  <div className="drawermsg"><small>Message from {first}</small><p>“{req.note}”</p></div>
+  <div className="drawerfoot">{req.status==='pending'?<><button className="drawerdecline" onClick={decline}>Decline</button>
+   <button className="draweraccept" onClick={accept}>Accept</button></>
+   :req.status==='upcoming'&&<button className="draweraccept" onClick={join}>Join now</button>}</div></aside></div>}
 function LiveCall({req,close,show}){
  const[secs,setSecs]=useState(120),[muted,setMuted]=useState(false),[cam,setCam]=useState(true);
  useEffect(()=>{const t=setInterval(()=>setSecs(s=>s+1),1000);return()=>clearInterval(t)},[]);
