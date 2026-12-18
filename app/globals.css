@@ -678,3 +678,30 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
  .entrydivider{margin-top:28px}
  .entrysocial{padding:24px 20px 28px}
 }
+
+/* 3b — Continue with Email (Existing Account) ACC-001: exact Figma 560x458, user PNG 18 Dec */
+.passoverlay{background:rgba(255,255,255,.5);backdrop-filter:blur(9.3px);-webkit-backdrop-filter:blur(9.3px)}
+.passcard{width:560px;min-height:458px;padding:48px;background:#FFFFFF;border:1px solid #E2E0E6;border-radius:24px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.passcard .backarrow{top:44px;left:48px;font-size:16px;line-height:1;color:#55525E;padding:0}
+.passform{padding-top:48px}
+.passcard .idpill{width:464px;height:54px;background:#F1EFE9;border-radius:10px;padding:0 18px;margin:0;font-size:15px;font-weight:500;color:#353241}
+.passcard .idpill button{font-size:15px;font-weight:700;color:#18171C;padding:0}
+.passcard .authh{font-size:20px;line-height:28px;font-weight:600;color:#353241;margin:24px 0 0}
+.passcard .authsub{font-size:15px;line-height:22px;color:#6E6A75;margin:4px 0 20px}
+.passcard .pwwrap{width:464px;height:54px;border:1px solid #E2E0E6;border-radius:10px}
+.passcard .pwwrap:focus-within{border-color:#353241}
+.passcard .pwwrap.error{border-color:#DC2626}
+.passcard .pwwrap input{padding:0 16px;font-size:15px;color:#353241}
+.passcard .pwwrap input::placeholder{color:#6E6A75}
+.passcard .pwwrap button{display:flex;align-items:center;padding:0 16px;color:#353241}
+.passcard .errtxt{margin:10px 0 0}
+.passcard .forgotrow{width:464px;margin:12px 0 0}
+.passcard .forgotrow .textlink{font-size:15px;font-weight:700;color:#18171C;padding:0}
+.passcard .btn48.full{width:464px;height:48px;margin-top:24px;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
+.passcard .btn48.full:disabled{background:#E6E6E8;border-color:#E6E6E8;color:#A3A0AA}
+@media(max-width:640px){
+ .passcard{width:100%;max-width:560px;min-height:0;padding:28px 20px;border-radius:20px}
+ .passcard .backarrow{top:26px;left:20px}
+ .passform{padding-top:40px}
+ .passcard .idpill,.passcard .pwwrap,.passcard .forgotrow,.passcard .btn48.full{width:100%}
+}

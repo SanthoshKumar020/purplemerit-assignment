@@ -159,8 +159,8 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':'modal560 pass455';
- return <div className="overlay authoverlay" onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':'modal560 pass455';
+ return <div className={'overlay authoverlay'+(p.modal==='password'?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
@@ -192,13 +192,13 @@ function MailIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill=
 function GoogleG(){return <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>}
 function Apple(){return <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.81 1.1-1.61 1.56-3.17 1.58-3.25-.03-.02-3.04-1.17-3.07-4.59ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>}
 function Pill({p}){return <div className="idpill"><span>{p.identity}</span><button type="button" onClick={()=>p.setModal('entry')}>Edit</button></div>}
+function EyeIcon({off}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>{off&&<path d="m4 4 16 16"/>}</svg>}
 function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
- return <form onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.setOtpNext('dashboard');p.setModal('otp')}}>
-  <div className="authavatar"><img src={IMG.aanya} alt=""/></div>
+ return <form className="passform" onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.setOtpNext('dashboard');p.setModal('otp')}}>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
-  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
-  <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
+  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)}/>
+  <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}><EyeIcon off={show}/></button></div>
   {err&&<div className="errtxt">{err}</div>}
   <div className="forgotrow"><button type="button" className="textlink" onClick={()=>p.setModal('reset')}>Forgot password?</button></div>
   <button className="btn48 full" disabled={!pw}>Log In</button></form>}
