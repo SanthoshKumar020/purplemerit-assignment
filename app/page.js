@@ -22,6 +22,23 @@ const seed=[
 {id:5,name:'Meera Iyer',ini:'M',img:IMG.maya||'/images/maya-avatar.jpg',service:'Video · 30 min',kind:'video',handle:'@meera.iyer',when:'Sat · 12:00 PM',detail:'12:00 – 12:30 PM · Video · 30 min · ₹1,500',dow:'SAT',dnum:'10',price:1500,status:'upcoming',note:'Content plan review.'}];
 const COLORS=[['Purple','#592EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#E5484D']];
 const FONTS=['Geist','Figtree','DM Sans','Urbanist'];
+/* Demo user store (localStorage). Lets the app tell an existing user from a
+   new one without a backend yet — see README "Current state". Passwords are
+   stored as a simple hash only so they are not plain text in the browser;
+   this is NOT production security (real auth moves to Supabase next). */
+const LS_USERS='creators.users.v1',LS_SESSION='creators.session.v1';
+const hashPw=pw=>{let h=0x811c9dc5;const s='creators-demo:'+pw;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return 'h'+h.toString(16)};
+const loadUsers=()=>{try{return JSON.parse(localStorage.getItem(LS_USERS))||[]}catch(e){return[]}};
+const saveUsers=u=>{try{localStorage.setItem(LS_USERS,JSON.stringify(u))}catch(e){try{localStorage.setItem(LS_USERS,JSON.stringify(u.map(x=>({...x,photo:null}))))}catch(_){}}};
+const normId=id=>(id||'').trim().toLowerCase();
+const phoneKey=id=>(id||'').replace(/\D/g,'');
+const findUser=id=>{const e=normId(id),ph=phoneKey(id);return loadUsers().find(u=>(u.email&&u.email===e)||(ph.length>=10&&u.phone&&phoneKey(u.phone)===ph))||null};
+const upsertUser=patch=>{const users=loadUsers(),key=patch.email?normId(patch.email):null,ph=patch.phone?phoneKey(patch.phone):null;
+ const i=users.findIndex(u=>(key&&u.email===key)||(ph&&u.phone&&phoneKey(u.phone)===ph));
+ const rec={...(i>=0?users[i]:{createdAt:new Date().toISOString()}),...patch};
+ if(patch.email)rec.email=key; if(i>=0)users[i]=rec;else users.push(rec); saveUsers(users); return rec};
+const saveSession=s=>{try{s?localStorage.setItem(LS_SESSION,JSON.stringify(s)):localStorage.removeItem(LS_SESSION)}catch(e){}};
+const loadSession=()=>{try{return JSON.parse(localStorage.getItem(LS_SESSION))}catch(e){return null}};
 
 export default function Page(){
  const[screen,setScreen]=useState('landing'),[modal,setModal]=useState(null),[mode,setMode]=useState('join');
@@ -37,7 +54,11 @@ export default function Page(){
  const dirty=JSON.stringify(week)!==saved||JSON.stringify(unavail)!==savedU;
  const[toastUndo,setToastUndo]=useState(null),[cancelAll,setCancelAll]=useState(false),[travelling,setTravelling]=useState(true),[notify,setNotify]=useState(true);
  const show=(m,undo)=>{setToast(m);setToastUndo(undo?()=>undo:null);setTimeout(()=>{setToast('');setToastUndo(null)},5000)};
- useEffect(()=>{const d=new URLSearchParams(location.search).get('demo');if(!d)return;
+ useEffect(()=>{const d=new URLSearchParams(location.search).get('demo');
+  if(!d){const s=loadSession();if(s&&s.identity){setIdentity(s.identity);
+   if(s.stage==='dashboard'){setScreen('dashboard');setView('hero')}
+   else if(s.stage==='profile'){const u=findUser(s.identity);if(u)setProfile({first:u.first||'',last:u.last||'',user:u.username||'',photo:u.photo||null});setModal('profile')}}
+   return}
   if(d==='login'){setMode('signin');setModal('entry')}else if(d==='phone'){setMethod('phone');setModal('entry')}
   else if(d==='profile-filled'){setProfile({first:'Aanya',last:'Kapoor',user:'aanya',photo:IMG.aanya});setModal('profile')}
   else if(d==='otp'){setMethod('phone');setIdentity('+91 98765 43210');setModal('otp')}
@@ -52,7 +73,8 @@ export default function Page(){
    if(d==='copy-again'){setWeek(w=>w.map((x,i)=>i<5?{...x,on:true,intervals:defaultWeek()[0].intervals.map(y=>({...y}))}:x));setCopyFrom(1)}
    if(d==='saving'||d==='saved'){setWeek(editedWeek());setSaved(JSON.stringify(editedWeek()));if(d==='saving')setSaving(true);else setToast('Availability saved · Your booked calls stay as they are')}
    if(d==='unsaved'||d==='unsaved-pricing'){setWeek(w=>w.map((x,i)=>i?x:{...x,intervals:[{s:'10:30 AM',e:'1:00 PM'},x.intervals[1]]}));setUnsaved(d==='unsaved-pricing'?'pricing':'Messages')}}},[]);
- const dash=(v='hero',msg)=>{setModal(null);setBuilding(false);setScreen('dashboard');setView(v);if(msg)show(msg)};
+ const dash=(v='hero',msg)=>{setModal(null);setBuilding(false);setScreen('dashboard');setView(v);if(identity)saveSession({identity,stage:'dashboard'});if(msg)show(msg)};
+ const signOut=()=>{saveSession(null);setScreen('landing');setModal(null);setIdentity('');show('Signed out')};
  const save=()=>{if(saving)return false;if(week.some(d=>d.on&&d.intervals.some(iv=>mins(iv.e)<=mins(iv.s)))){show('End time must be after start time');return false}
   setSaving(true);setTimeout(()=>{setSaved(JSON.stringify(week));setSavedU(JSON.stringify(unavail));setSaving(false);show('Availability saved · Your booked calls stay as they are')},1100);return true};
  const discard=()=>{setWeek(JSON.parse(saved));setUnavail(JSON.parse(savedU));show('Changes discarded')};
@@ -61,7 +83,7 @@ export default function Page(){
  const P={modal,setModal,mode,method,setMethod,identity,setIdentity,profile,setProfile,site,setSite,building,setBuilding,dash,show,otpNext,setOtpNext};
  return <div className="frame1440">
   {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setIdentity('');setModal('entry')}} show={show}/>:<div className="dash">
-   <Sidebar tab={tab} nav={nav} show={show}/>
+   <Sidebar tab={tab} nav={nav} show={show} signOut={signOut}/>
    <main className="main1100">{homeDemo||tab==='Home'?<Home calls={calls} go={t=>{setHomeDemo(false);setTab(t)}} goView={v=>{setHomeDemo(false);setTab('Bookings');setView(v)}} accept={r=>{setCalls(c=>c.map(x=>x.id===r.id?{...x,status:'upcoming'}:x));show(`Accepted — ${r.name} has been notified`)}} setDecline={setDecline} show={show}/>:tab!=='Bookings'?<ComingSoon tab={tab} go={t=>setTab(t)}/>:
    <Bookings view={view} switchView={switchView} week={week} setWeek={setWeek} unavail={unavail} setUnavail={setUnavail}
     dirty={dirty} save={save} discard={discard} setCopyFrom={setCopyFrom} setShowUn={setShowUn} calls={calls} show={show} setUnsavedPricing={()=>setUnsaved('pricing')}
@@ -141,7 +163,7 @@ function SideIcon({n}){
  'Learn & Earn':<><path d="M2 5a2 2 0 0 1 2-2h6v16H4a2 2 0 0 0-2 2ZM22 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2Z"/></>};
  return <svg className="sideicon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[n]}</svg>}
 function GlobeIcon({size=15}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>}
-function Sidebar({tab,nav,show}){
+function Sidebar({tab,nav,show,signOut}){
  const groups=[['OVERVIEW',['Home','Bookings','Messages','Analytics']],
  ['MAIN',[['Brands & Work',3],'DM Automation','Scheduling Posts']],
  ['MORE',['Wallet & Earnings','Learn & Earn']]];
@@ -149,7 +171,7 @@ function Sidebar({tab,nav,show}){
   <div className="yourweb"><span>YOUR WEBSITE</span><button onClick={()=>{navigator.clipboard?.writeText('https://creators.app/aanya').catch(()=>{});show('Link copied — creators.app/aanya')}}><i>AK</i>creators.app/aanya <em>›</em></button></div>
   <nav>{groups.map(([g,items])=><div className="sidegroup" key={g}><div className="grouplabel">{g}</div>
    {items.map(it=>{const n=Array.isArray(it)?it[0]:it,b=Array.isArray(it)?it[1]:null;return <button key={n} className={tab===n?'on':''} onClick={()=>nav(n)}><SideIcon n={n}/>{n}{b&&<em className="badge3">{b}</em>}</button>})}</div>)}</nav>
-  <div className="sideuser"><span className="kdavatar">KD</span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span className="sidechevs"><i>⌃</i><i>⌄</i></span></div></aside>}
+  <div className="sideuser" role="button" tabIndex={0} title="Sign out" onClick={signOut} onKeyDown={e=>e.key==='Enter'&&signOut()}><span className="kdavatar">KD</span><div><b>Karina Dang</b><small>karinadang.design@gmail.com</small></div><span className="sidechevs"><i>⌃</i><i>⌄</i></span></div></aside>}
 
 function Bookings(p){
  if(p.view==='hero')return <div className="bookpage"><Head view={p.view} sw={p.switchView}/>
@@ -282,8 +304,17 @@ function Entry(p){
  const submit=e=>{e.preventDefault();const v=p.identity.trim();
   if(p.method==='email'&&!emailOk(v)){setErr('⚠ Please enter a valid email address.');return}
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
-  setErr('');if(p.method==='phone'){if(!v.startsWith('+'))p.setIdentity(cc+' '+v);p.setOtpNext(p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
+  setErr('');const known=findUser(v);
+  if(p.method==='phone'){const full=v.startsWith('+')?v:cc+' '+v;p.setIdentity(full);
+   p.setOtpNext(known||p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}
+  else{p.setIdentity(normId(v));
+   /* Known email = existing user, even from Join. Unknown email follows
+      the Sign In / Join intent (Sign In -> existing, Join -> new). */
+   p.setModal(known||p.mode==='signin'?'password':'create-password')}};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
+ const social=(email,provider)=>{p.setIdentity(email);const known=findUser(email);
+  if(known||p.mode==='signin'){saveSession({identity:email,stage:'dashboard'});p.dash('hero')}
+  else{upsertUser({email,provider});saveSession({identity:email,stage:'profile'});p.setModal('profile')}};
  return <form className="entryform" onSubmit={submit}><div className="entrytop">
   <div className="checkcircle" aria-hidden="true"></div><h2 className="authh">Welcome to Creators.app</h2>
   <p className="authsub">Please sign in or sign up below.</p>
@@ -296,8 +327,8 @@ function Entry(p){
   {err&&<div className="errtxt">{err}</div>}
   <button className="btn48 full entrybtn" disabled={!p.identity.trim()}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
   {p.method==='email'&&<><div className="entrydivider"></div><div className="entrysocial">
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero'):p.setModal('profile')}}><GoogleG/>Sign in with Google</button>
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div></>}
+   <button type="button" className="socialbtn" onClick={()=>social('aanya@example.com','google')}><GoogleG/>Sign in with Google</button>
+   <button type="button" className="socialbtn" onClick={()=>social('aanya@icloud.com','apple')}><Apple/>Sign in with Apple</button></div></>}
  </form>}
 function PhoneIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>}
 function MailIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>}
@@ -307,7 +338,14 @@ function Pill({p}){return <div className="idpill"><span>{p.identity}</span><butt
 function EyeIcon({off}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>{off&&<path d="m4 4 16 16"/>}</svg>}
 function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
- return <form className="passform pwlogin" onSubmit={e=>{e.preventDefault();if(['wrong','incorrect'].includes(pw.trim().toLowerCase())){setErr('⚠ Incorrect password. Try again or reset it.');return}p.dash('hero')}}>
+ return <form className="passform pwlogin" onSubmit={e=>{e.preventDefault();
+  const u=findUser(p.identity);
+  /* Stored user: password must match. No stored user (demo seed
+     aanya@example.com): any password works except wrong/incorrect,
+     which demonstrates the error state. */
+  const bad=u&&u.passwordHash?hashPw(pw)!==u.passwordHash:['wrong','incorrect'].includes(pw.trim().toLowerCase());
+  if(bad){setErr('⚠ Incorrect password. Try again or reset it.');return}
+  saveSession({identity:p.identity,stage:'dashboard'});p.dash('hero')}}>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}><EyeIcon off={show}/></button></div>
@@ -318,7 +356,9 @@ function CreatePw(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false);
  const ok=pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
  const err=pw&&!ok;
- return <form className="passform" onSubmit={e=>{e.preventDefault();if(ok)p.setModal('profile')}}>
+ return <form className="passform" onSubmit={e=>{e.preventDefault();if(!ok)return;
+  upsertUser({email:p.identity,passwordHash:hashPw(pw),provider:'email'});
+  saveSession({identity:p.identity,stage:'profile'});p.setModal('profile')}}>
   <Pill p={p}/>
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)}/>
@@ -344,18 +384,25 @@ function Otp(p){
    onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
   {err&&<div className="errtxt">{err}</div>}
   <p className="otpresend">Didn’t get a code? {secs?<span>Resend in 00:{String(secs).padStart(2,'0')}</span>:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
-  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'?(p.otpNext==='dashboard'?p.dash('hero'):p.setModal('profile')):setErr("⚠ That code didn't match. Try again.")}>Verify</button>
+  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>{if(d.join('')!=='123456')return setErr("⚠ That code didn't match. Try again.");
+   if(p.otpNext==='dashboard'){saveSession({identity:p.identity,stage:'dashboard'});p.dash('hero')}
+   else{upsertUser({phone:p.identity,provider:'phone'});saveSession({identity:p.identity,stage:'profile'});p.setModal('profile')}}}>Verify</button>
   <p className="demo">Demo code: 123456</p></div>}
 function Profile(p){
  const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState(''),[photoErr,setPhotoErr]=useState(''),[userTouched,setUserTouched]=useState(false);
- const taken=userTouched&&['aanya','maya','admin','creators','support'].includes(f.user);
+ const own=findUser(p.identity);
+ const takenNames=['aanya','maya','admin','creators','support',...loadUsers().map(u=>u.username).filter(Boolean).filter(n=>!own||n!==own.username)];
+ const taken=userTouched&&takenNames.includes(f.user);
  const fieldsFilled=f.first.trim()&&f.last.trim()&&f.user.trim()&&!taken;
  const fn=f.first.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||f.user,ln=f.last.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
  const chips=fn?[`${fn}.${ln||'creator'}`,`${fn}_${ln?ln[0]:'x'}`,`its${fn}`]:[];
  const photo=e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;
   if(!['image/png','image/jpeg'].includes(file.type)||file.size>5*1024*1024){setPhotoErr({msg:'This file is too large. Please use a PNG or JPG under 5MB.',left:true});return}
   setPhotoErr('');const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
- return <form className="profileform" onSubmit={e=>{e.preventDefault();if(taken)return;if(!f.photo){setPhotoErr('A profile photo is required');return}p.setModal('website')}}>
+ return <form className="profileform" onSubmit={e=>{e.preventDefault();if(taken)return;if(!f.photo){setPhotoErr('A profile photo is required');return}
+  const patch={first:f.first.trim(),last:f.last.trim(),username:f.user,photo:f.photo==='demo'?null:f.photo};
+  upsertUser(p.identity&&p.identity.includes('@')?{email:p.identity,...patch}:{phone:p.identity,...patch});
+  saveSession({identity:p.identity,stage:'dashboard'});p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
   <div className={'avatarpick'+(photoErr?' error':'')}>{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>}
    {!(f.photo&&f.photo!=='demo')&&<label className="plusbadge" aria-label="Add profile photo">+<input type="file" hidden onChange={photo}/></label>}</div>
