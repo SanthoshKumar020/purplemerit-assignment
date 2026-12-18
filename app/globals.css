@@ -721,3 +721,30 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 /* 3b-recovery-1 — Reset Password (Request) ACC-006: exact Figma 560x346, user PNG 18 Dec */
 .resetcard{min-height:346px}
 .resetcard .authsub{margin-bottom:0}
+
+/* 3f — Profile Completion (Creator) PRO-001: exact Figma 440x602, user PNG 18 Dec */
+.profilecard{width:440px;min-height:602px;padding:48px 40px;background:#FFFFFF;border:1px solid #E2E0E6;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.profileform{display:flex;flex-direction:column;align-items:center}
+.profilecard .authh{font-family:'Inter',sans-serif;font-size:28px;line-height:34px;font-weight:700;color:#353241;text-align:center;margin:0}
+.profilecard .authsub{font-size:15px;line-height:20px;color:#6E6A75;text-align:center;margin:16px 0 0}
+.profilecard .avatarpick{width:92px;height:92px;margin:24px auto 0}
+.profilecard .avatarpick>span,.profilecard .avatarpick img{width:92px;height:92px;border-radius:50%;background:#DCDCDC;display:grid;place-items:center;object-fit:cover}
+.profilecard .plusbadge{right:2px;bottom:2px;width:24px;height:24px;background:#353241;color:#fff;font-size:16px;font-weight:600}
+.profilecard .namegrid{display:grid;grid-template-columns:172px 172px;gap:16px;margin-top:28px}
+.profilecard .fieldlabel{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:18px;font-weight:500;color:#55525E;text-align:left}
+.profilecard .usernamefield{width:360px;margin-top:20px}
+.profilecard .input54{width:100%;height:54px;border:1px solid #E2E0E6;border-radius:10px;padding:0 16px;margin:0;font-size:15px;color:#353241;background:#fff}
+.profilecard .namegrid .input54{width:172px}
+.profilecard .input54::placeholder{color:#6E6A75}
+.profilecard .input54:focus{border-color:#353241}
+.profilecard .errtxt{width:360px;margin:10px 0 0}
+.profilecard .usernameurl{text-align:center;font-size:13px;line-height:16px;color:#6E6A75;margin:16px 0 0}
+.profilecard .btn48.full{width:360px;height:48px;margin-top:20px;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
+.profilecard .btn48.full:disabled{background:#E6E6E8;border-color:#E6E6E8;color:#A3A0AA}
+@media(max-width:640px){
+ .profilecard{width:100%;max-width:440px;min-height:0;padding:36px 20px;border-radius:16px}
+ .profilecard .authh{font-size:24px;line-height:30px}
+ .profilecard .namegrid{grid-template-columns:1fr 1fr;gap:10px;width:100%}
+ .profilecard .namegrid .input54{width:100%}
+ .profilecard .usernamefield,.profilecard .errtxt,.profilecard .btn48.full{width:100%}
+}

@@ -158,9 +158,9 @@ function Calls(p){
    <button className="viewlink" onClick={()=>p.show('Booking page preview')}>Preview booking page</button></section></aside></div></div>}
 
 function Auth(p){
- const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
- return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset'||p.modal==='reset-sent')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+ const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',crop:'profile',website:'profile'}[p.modal];
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecard':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
+ return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset'||p.modal==='reset-sent'||p.modal==='profile')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
@@ -239,17 +239,16 @@ function Profile(p){
  const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState('');
  const taken=['admin','creators','support'].includes(f.user);
  const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
- return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required.');return}p.setModal('website')}}>
+ return <form className="profileform" onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required.');return}p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
-  <div className="avatarpick">{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true">👤</span>}
-   <label className="plusbadge">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
-  {f.photo&&<label className="replace">Replace Photo<input type="file" accept="image/*" hidden onChange={photo}/></label>}
-  <div className="namegrid"><input className="input54" placeholder="First Name" value={f.first} onChange={e=>set('first',e.target.value)}/>
-   <input className="input54" placeholder="Last Name" value={f.last} onChange={e=>set('last',e.target.value)}/></div>
-  <input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/>
+  <div className="avatarpick">{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>}
+   <label className="plusbadge" aria-label="Add profile photo">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
+  <div className="namegrid"><label className="fieldlabel">First Name<input className="input54" placeholder="First name" value={f.first} onChange={e=>set('first',e.target.value)}/></label>
+   <label className="fieldlabel">Last Name<input className="input54" placeholder="Last name" value={f.last} onChange={e=>set('last',e.target.value)}/></label></div>
+  <label className="fieldlabel usernamefield">Username<input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/></label>
   {taken?<div className="errtxt">⚠ This username is taken. Try another.</div>:err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
-  <button className={'btn48 full'+(f.photo?' purplebtn':'')} disabled={!f.photo||!f.first.trim()||!f.last.trim()||!f.user.trim()||taken}>Continue</button></form>}
+  <button className="btn48 full" disabled={!f.photo||!f.first.trim()||!f.last.trim()||!f.user.trim()||taken}>Continue</button></form>}
 function Crop(p){
  const[zoom,setZoom]=useState(1),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
  return <div><h2 className="authh left">Crop your photo</h2>
