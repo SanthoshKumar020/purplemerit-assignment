@@ -34,9 +34,13 @@ npm run build  # production build (verified passing)
   Headings #353241.
 
 ## Flows (all interactive)
-Email/phone entry → password / create password / reset → OTP →
-profile (photo upload, username taken check) → crop (drag/zoom) →
-website customise (colour/font live preview) → building → dashboard.
+Email sign-up: entry → create password → directly Complete your
+profile (no OTP) → crop (drag/zoom) → website customise (colour/font
+live preview) → building → dashboard.
+Email sign-in (existing account): entry → enter password → directly
+Your Website (no OTP). Password reset: request → check inbox.
+Phone: entry → OTP (demo code 123456) → profile (new) / Your
+Website (existing).
 Bookings hero → Availability (toggles, intervals, copy hours,
 unavailable calendar, save/discard, unsaved-changes modal) and
 Calls (accept, decline with refund, details drawer, live call).
