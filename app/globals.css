@@ -748,3 +748,27 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
  .profilecomplete .namegrid .input54{width:100%}
  .profilecomplete .usernamefield,.profilecomplete .errtxt,.profilecomplete .btn48.full{width:100%}
 }
+
+/* 3f — Profile Completion Crop Photo (After Upload): Figma 440 card, user PNG 18 Dec */
+.cropcard{width:440px;min-height:580px;padding:36px 40px 32px;background:#FFFFFF;border:1px solid #E2E0E6;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.cropform{display:flex;flex-direction:column;align-items:center}
+.cropcard .authh{font-family:'Inter',sans-serif;font-size:22px;line-height:27px;font-weight:700;color:#353241;text-align:center;margin:0}
+.cropcard .authsub{font-size:14px;line-height:20px;color:#6E6A75;text-align:center;margin:10px 0 0;max-width:360px}
+.cropcard .croparea{width:360px;height:360px;border-radius:12px;background:#353241;overflow:hidden;position:relative;cursor:grab;touch-action:none;margin:20px auto 0;flex:none}
+.cropcard .croparea:active{cursor:grabbing}
+.cropcard .croparea img{width:360px;height:360px;object-fit:cover;pointer-events:none;filter:brightness(.92)}
+.cropcard .cropring{position:absolute;inset:40px;border:2px solid #FFFFFF;border-radius:50%;box-shadow:none;pointer-events:none}
+.cropcard .zoomrow{display:flex;align-items:center;gap:14px;width:360px;margin:18px 0 0;color:#55525E}
+.cropcard .zoomrow input{flex:1;appearance:none;-webkit-appearance:none;height:3px;border-radius:999px;background:#E2E0E6;outline:none;cursor:pointer}
+.cropcard .zoomrow input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#D8D5DE;border:0;cursor:pointer}
+.cropcard .zoomrow input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#D8D5DE;border:0;cursor:pointer}
+.cropcard .croprow{display:flex;align-items:center;width:360px;margin-top:18px}
+.cropcard .cropcancel{flex:1;background:none;border:0;font-size:15px;font-weight:500;color:#55525E;cursor:pointer;padding:12px 0}
+.cropcard .savephoto{width:206px;height:48px;flex:none;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
+@media(max-width:640px){
+ .cropcard{width:100%;max-width:440px;min-height:0;padding:32px 20px 28px;border-radius:16px}
+ .cropcard .croparea{width:min(360px,100%);height:auto;aspect-ratio:1}
+ .cropcard .croparea img{width:100%;height:100%}
+ .cropcard .zoomrow,.cropcard .croprow{width:100%}
+ .cropcard .savephoto{width:min(206px,55%)}
+}

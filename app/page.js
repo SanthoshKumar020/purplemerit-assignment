@@ -159,9 +159,9 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
- return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset'||p.modal==='reset-sent'||p.modal==='profile')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
-  {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal440 cropcard':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
+ return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset'||p.modal==='reset-sent'||p.modal==='profile'||p.modal==='crop')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+  {back&&p.modal!=='crop'&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
   :p.modal==='otp'?<Otp {...p}/>:p.modal==='profile'?<Profile {...p}/>:p.modal==='crop'?<Crop {...p}/>:<Website {...p}/>}
@@ -249,17 +249,31 @@ function Profile(p){
   {taken?<div className="errtxt">⚠ This username is taken. Try another.</div>:err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
   <button className="btn48 full" disabled={!f.photo||!f.first.trim()||!f.last.trim()||!f.user.trim()||taken}>Continue</button></form>}
+function ImgIcon({size}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>}
 function Crop(p){
- const[zoom,setZoom]=useState(1),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
- return <div><h2 className="authh left">Crop your photo</h2>
-  <p className="authsub left">For best results, use a PNG or JPG image at least 300 × 300px.</p>
-  <div className="croparea" onPointerDown={e=>{drag.current={x:e.clientX-pos.x,y:e.clientY-pos.y};e.target.setPointerCapture(e.pointerId)}}
-   onPointerMove={e=>drag.current&&setPos({x:e.clientX-drag.current.x,y:e.clientY-drag.current.y})} onPointerUp={()=>drag.current=null}>
-   {p.profile.photo?<img src={p.profile.photo} alt="" draggable={false} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>:<img src={IMG.aanya} alt="Profile photo"/>}
+ const[zoom,setZoom]=useState(1.25),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
+ const src=p.profile.photo&&p.profile.photo!=='demo'?p.profile.photo:IMG.aanya;
+ const save=()=>{const img=new Image();img.onload=()=>{try{
+   const S=360,R=280,out=600,c=document.createElement('canvas');c.width=out;c.height=out;const x=c.getContext('2d');
+   const cover=Math.max(S/img.naturalWidth,S/img.naturalHeight)*zoom;
+   const dw=img.naturalWidth*cover,dh=img.naturalHeight*cover;
+   const dx=(S-dw)/2+pos.x,dy=(S-dh)/2+pos.y,k=out/R,off=(S-R)/2;
+   x.fillStyle='#fff';x.fillRect(0,0,out,out);
+   x.drawImage(img,(dx-off)*k,(dy-off)*k,dw*k,dh*k);
+   p.setProfile({...p.profile,photo:c.toDataURL('image/jpeg',.92)});
+  }catch(e){if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'})}
+  p.setModal('profile');p.show('Photo saved')};
+  img.onerror=()=>{if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'});p.setModal('profile');p.show('Photo saved')};
+  img.src=src};
+ return <div className="cropform"><h2 className="authh">Crop your photo</h2>
+  <p className="authsub">For best results, use a PNG or JPG image at least 300 × 300px.</p>
+  <div className="croparea" onPointerDown={e=>{drag.current={x:e.clientX-pos.x,y:e.clientY-pos.y};e.currentTarget.setPointerCapture(e.pointerId)}}
+   onPointerMove={e=>drag.current&&setPos({x:e.clientX-drag.current.x,y:e.clientY-drag.current.y})} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
+   <img src={src} alt="Profile photo" draggable={false} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>
    <div className="cropring"/></div>
-  <div className="zoomrow"><span>− 🔍</span><input type="range" min="1" max="2.5" step=".05" value={zoom} onChange={e=>setZoom(+e.target.value)}/><span>🔍 +</span></div>
-  <div className="croprow"><button className="textlink" onClick={()=>p.setModal('profile')}>Cancel</button>
-  <button className="btn48 savephoto" onClick={()=>{if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'});p.setModal('profile');p.show('Photo saved')}}>Save Photo</button></div></div>}
+  <div className="zoomrow"><ImgIcon size={14}/><input aria-label="Zoom" type="range" min="1" max="2" step=".01" value={zoom} onChange={e=>setZoom(+e.target.value)}/><ImgIcon size={18}/></div>
+  <div className="croprow"><button className="cropcancel" onClick={()=>p.setModal('profile')}>Cancel</button>
+  <button className="btn48 savephoto" onClick={save}>Save Photo</button></div></div>}
 function Website(p){
  const s=p.site,[checks,setChecks]=useState([true,true,true]);
  const name=[p.profile.first,p.profile.last].filter(Boolean).join(' ')||'Maya Chen';
