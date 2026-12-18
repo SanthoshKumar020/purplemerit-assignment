@@ -601,3 +601,17 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
  .makecard,.checkcard{padding:20px}.checkcard{padding:10px 20px}
 }
 .profilecard .profilename{font-size:14px}.liveqa small{color:rgba(255,255,255,.78)}
+
+/* Password cards match Figma: avatar overlapping top, narrower card */
+.pass455{width:480px;padding:44px 40px 40px;min-height:0}
+.pass455 .idpill,.pass455 .pwwrap,.pass455 .forgotrow,.pass455 .input54,.pass455 .btn48.full{width:400px}
+.pass455 .authh{font-size:20px}
+.pass455 .authsub{font-size:14px;margin:8px 0 22px}
+.pass455 .idpill{height:48px;border-radius:12px;margin-bottom:26px;font-size:14px}
+.authavatar{width:64px;height:64px;border-radius:50%;overflow:hidden;margin:-76px 0 16px;border:4px solid #fff;box-shadow:0 6px 18px rgba(53,50,65,.18);background:#ECEDE8}
+.authavatar img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:640px){
+ .pass455{width:100%;max-width:480px;padding:36px 20px 28px}
+ .pass455 .idpill,.pass455 .pwwrap,.pass455 .forgotrow,.pass455 .input54,.pass455 .btn48.full{width:100%}
+ .authavatar{margin-top:-68px}
+}

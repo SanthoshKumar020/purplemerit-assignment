@@ -172,7 +172,7 @@ function Entry(p){
  const submit=e=>{e.preventDefault();const v=p.identity.trim();
   if(p.method==='email'&&!emailOk(v)){setErr('⚠ Please enter a valid email address.');return}
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
-  setErr('');if(p.method==='phone'){p.setOtpNext(p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}else p.setModal(v.toLowerCase()==='aanya@example.com'?'password':'create-password')};
+  setErr('');if(p.method==='phone'){p.setOtpNext(p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
  return <form onSubmit={submit}><div className="logo72">C</div><h2 className="authh">Welcome to Creators.app</h2>
   <p className="authsub">Please sign in or sign up below.</p>
@@ -191,6 +191,7 @@ function Pill({p}){return <div className="idpill"><span>{p.identity}</span><butt
 function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
  return <form onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.setOtpNext('dashboard');p.setModal('otp')}}>
+  <div className="authavatar"><img src={IMG.aanya} alt=""/></div>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
@@ -201,7 +202,8 @@ function CreatePw(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false);
  const ok=pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
  const err=pw&&!ok;
- return <form onSubmit={e=>{e.preventDefault();if(ok){p.setOtpNext('profile');p.setModal('otp')}}}><Pill p={p}/>
+ return <form onSubmit={e=>{e.preventDefault();if(ok){p.setOtpNext('profile');p.setModal('otp')}}}>
+  <div className="authavatar"><img src={IMG.aanya} alt=""/></div><Pill p={p}/>
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
