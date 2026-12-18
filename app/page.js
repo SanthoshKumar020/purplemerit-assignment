@@ -161,8 +161,8 @@ function Calls(p){
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',crop:'profile',website:'profile'}[p.modal];
  const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440 profilecomplete':p.modal==='crop'?'modal440 cropcard':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':p.modal==='password'?'modal560 passcard':p.modal==='create-password'?'modal560 passcard createcard':p.modal==='reset-sent'?'modal560 passcard inboxcard':p.modal==='reset'?'modal560 passcard resetcard':'modal560 pass455';
- return <div className={'overlay authoverlay'+((p.modal==='password'||p.modal==='create-password'||p.modal==='reset'||p.modal==='reset-sent'||p.modal==='profile'||p.modal==='crop')?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
-  {back&&p.modal!=='crop'&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
+ return <div className={'overlay authoverlay'+(p.modal==='website'?' websiteoverlay':['password','create-password','reset','reset-sent','profile','crop'].includes(p.modal)?' passoverlay':'')} onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
+  {back&&p.modal!=='crop'&&p.modal!=='website'&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
   :p.modal==='create-password'?<CreatePw {...p}/>:p.modal==='reset'?<Reset {...p}/>:p.modal==='reset-sent'?<ResetSent {...p}/>
   :p.modal==='otp'?<Otp {...p}/>:p.modal==='profile'?<Profile {...p}/>:p.modal==='crop'?<Crop {...p}/>:<Website {...p}/>}
@@ -277,49 +277,55 @@ function Crop(p){
   <div className="croprow"><button className="cropcancel" onClick={()=>p.setModal('profile')}>Cancel</button>
   <button className="btn48 savephoto" onClick={save}>Save Photo</button></div></div>}
 function Website(p){
- const s=p.site,[checks,setChecks]=useState([true,true,true]);
- const name=[p.profile.first,p.profile.last].filter(Boolean).join(' ')||'Maya Chen';
- const user=p.profile.user||'maya';
- const avatar=p.profile.photo&&p.profile.photo!=='demo'?p.profile.photo:IMG.aanya;
- const opts=['Post exclusive content for your subscribers','Sell memberships & one-off unlocks','Replace every other bio link with this one'];
- return <><h2 className="websitetitle">Here’s your website</h2><p className="websitesub">Preview and customize the look — you can always change this later.</p>
- <div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',sans-serif`}}>
+ const s=p.site;
+ const user=p.profile.user||'aanya';
+ const tile=(cls='')=><i className={cls}><ImgIcon size={13}/></i>;
+ const benefits=[['img','Post exclusive content for your subscribers'],['card','Sell memberships & one-off unlocks'],['link','Replace every other bio link with this one']];
+ return <div className="websitepage"><h2 className="websitetitle">Here's your website</h2><p className="websitesub">Preview and customize the look — you can always change this later.</p>
+ <div className="websitegrid"><div className="sitepreview" style={{'--theme':s.color[1],fontFamily:`'${s.font}',Inter,sans-serif`}}>
    <div className="browserbar"><span className="dots" aria-hidden="true"><i/><i/><i/></span><span className="urlpill">creators.app/{user}</span></div>
-   <div className="previewhead"><span className="on">Home</span><span>Exclusive</span><span className="spacer"/><span>Log in</span><b>Join</b><span aria-hidden="true">↗</span></div>
+   <div className="previewhead"><span className="on">Home</span><span>Exclusive</span><span className="spacer"/><span className="loginlink">Log In</span><b>Join</b><span className="shareicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
    <div className="previewbody">
-    <aside className="profilecard">
-     <div className="profilecover"><img src={IMG.travel} alt="Creator cover photo"/></div>
-     <div className="profileavatar"><img src={avatar} alt={name}/></div>
-     <b className="profilename">{name} <span aria-label="verified">✓</span></b>
-     <p className="profilebio">Yoga, mindfulness &amp; slow mornings. New flows every week for members.</p>
-     <div className="profilebtns"><button className="themebtn">Book Session</button><button className="ghostbtn">Connect …</button></div>
-     <div className="highlights"><label>Highlights</label><div><i/><i/><i/></div></div>
+    <aside className="profilecol">
+     <div className="profilecard">
+      <div className="profilecover"><img src="/images/maya-cover.jpg" alt="Yoga at sunset"/></div>
+      <div className="profileavatar"><img src="/images/maya-avatar.jpg" alt="Maya Chen"/></div>
+      <b className="profilename">Maya Chen <span aria-label="verified">⊘</span></b>
+      <p className="profilebio">Yoga teacher &amp; wellness coach · slow living advocate. Sharing what's helping me build a life that feels good, one mindful step at a time <a>see more</a></p>
+      <div className="profilebtns"><button className="themebtn">Send Enquiry</button><button className="ghostbtn">Connect <span>⌄</span></button></div>
+     </div>
+     <div className="highlights"><label>Highlights</label><div>{['Yoga','Recipes','Studio','Q&A','Travel','Tips'].map(h=><span key={h}><i/>{h}</span>)}</div></div>
     </aside>
     <section className="previewfeed">
-     <div className="feedhead"><img src={avatar} alt=""/><div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div></div>
-     <div className="previewsec">Recent</div><div className="previewpinned">Pinned · 1h ago</div>
-     <div className="tilegrid"><i className="big">🖼</i><i>🖼</i><i>🖼</i><i>🖼</i><i className="dark">+3</i></div>
-     <p className="previewpost">Sunday market haul — everything I picked up for this week’s meal prep and morning routine…</p>
-     <div className="tilegrid second"><i className="big">🖼</i><i>🖼</i><i>🖼</i></div>
-     <small className="previewdisclaimer">Disclaimer: content is for general wellness only.</small>
+     <div className="previewtabs"><span className="on">All</span><span>Members Only</span><span>Public</span></div>
+     <div className="previewsec">Recent</div><div className="previewpinned">☆ Pinned&nbsp;&nbsp;1h ago</div>
+     <div className="tilegrid">{tile('big')}{tile()}{tile()}{tile()}<i className="dark">+3</i></div>
+     <p className="previewcaption">Sunday market haul + what's in my studio bag this week</p>
+     <div className="postmeta">2h ago</div>
+     <p className="previewpost">Three things I wish someone told me before my first year of teaching yoga: your body will not look like your students' bodies, rest is a practice not a reward, and the...</p>
+     <div className="seemore">see more</div>
+     <div className="postmeta">5h ago</div>
+     <div className="tilegrid second">{tile('big')}{tile()}{tile()}</div>
+     <p className="previewcaption">Studio shoot</p>
+     <div className="postmeta last">18h ago</div>
     </section>
     <aside className="previewside">
-     <div className="liveqa"><small>UPCOMING LIVE</small><b>Live Q&amp;A: Building a Yoga Morning Routine</b><span>Set reminder</span></div>
-     <div className="previewsec">Subscriptions</div>
-     <div className="subcard"><span>Community</span><b>₹199<small>/mo</small></b><small>Community access &amp; weekly posts</small><button>Subscribe</button></div>
-     <div className="subcard"><span>Inner Circle</span><b>₹599<small>/mo</small></b><small>Everything, plus live sessions</small><button>Subscribe</button></div>
+     <div className="liveqa"><small>● UPCOMING EVENT</small><b>Live Q&amp;A: Building a Slow Morning Routine</b><em>Sat, Nov 15 · 8:00 AM</em><span>Set Reminder</span><div className="eventdots"><i className="on"/><i/><i/></div></div>
+     <div className="subhead"><span>Subscriptions</span><a>View all ›</a></div>
+     <div className="subcard"><span>Community</span><b>₹199<small> /mo</small></b><small>Community posts &amp; Lives</small><button>Subscribe</button></div>
+     <div className="subcard"><span>Inner Circle</span><b>₹599<small> /mo</small></b><small>Everything + 1:1 access</small><button>Subscribe</button></div>
     </aside>
-   </div></div>
+   </div><div className="previewscroll" aria-hidden="true"/></div>
   <div className="siteright">
    <div className="makecard"><h2>Make it yours</h2><p>Pick a look for your site. You can change this anytime.</p>
     <label className="flabel">Color</label><div className="swatches">{COLORS.map(c=><button key={c[0]} className={s.color[0]===c[0]?'on':''} onClick={()=>p.setSite({...s,color:c})}><i style={{background:c[1]}}/>{c[0]}</button>)}</div>
-    <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div></div>
-   <div className="checkcard">{opts.map((o,i)=><label key={o}><input type="checkbox" checked={checks[i]} onChange={()=>setChecks(c=>c.map((v,j)=>j===i?!v:v))}/>{o}</label>)}</div>
+    <label className="flabel">Font</label><div className="fontrows">{FONTS.map(f=><button key={f} className={s.font===f?'on':''} style={{fontFamily:`'${f}',Inter,sans-serif`}} onClick={()=>p.setSite({...s,font:f})}><span>Aa</span>{f}</button>)}</div></div>
+   <div className="benefitcard">{benefits.map(([icon,text])=><div key={text} className="benefitrow">{icon==='img'?<ImgIcon size={17}/>:icon==='card'?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>:<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>}<span>{text}</span></div>)}</div>
   </div></div>
  <div className="websiteactions">
   <button className="completebtn" onClick={()=>p.setBuilding(true)}>Complete Building the Website</button>
   <button className="skipbtn" onClick={()=>p.dash('hero','Welcome — your dashboard is ready')}>Skip to Dashboard</button>
- </div></>}
+ </div></div>}
 function Building(p){
  const[pct,setPct]=useState(12);
  useEffect(()=>{if(new URLSearchParams(location.search).get('demo')==='building'){setPct(68);return}
