@@ -51,3 +51,9 @@ Calls (accept, decline with refund, details drawer, live call).
 `?demo=login|phone|password|reset|create-password|otp|profile|crop|website|building|dashboard|availability|calls|decline|drawer|unavailable|unsaved`
 
 Screenshots (1440px) in `screenshots/`.
+
+## Figma audit notes (18 Dec 2026)
+- Colors aligned to exact Figma sampled hexes (primary #18171D, purple #592EFF, sidebar #F5F6F9, error #E5484D, decline #D94848, success #2E9260, etc.).
+- Existing-user login: Figma has no outgoing prototype arrow from the password screen; per product decision, Log In redirects to Your Website.
+- Forgot password: Figma prototype arrows appear swapped; kept logical flow Reset request -> Check your inbox -> Back to Log In.
+- Email signup goes directly to Complete your profile (no OTP); phone signup/login uses OTP (demo code 123456).

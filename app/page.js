@@ -20,7 +20,7 @@ const seed=[
 {id:3,name:'Kabir Singh',ini:'K',img:'/images/kabir-face.jpg',service:'Video · 30 min',kind:'video',handle:'@kabir.creates',when:'Today · 4:00 PM',detail:'4:00 – 4:30 PM · Video · 30 min · ₹1,500',dow:'TODAY',dnum:'5',price:1500,status:'upcoming',starts:'Starts in 8 min',note:'Quick review of my content plan.'},
 {id:4,name:'Ananya Rao',ini:'A',img:'/images/ananya-face.jpg',service:'Voice · 15 min',kind:'voice',handle:'@ananya.rao',when:'Wed · 6:00 PM',detail:'6:00 – 6:15 PM · Voice · 15 min · ₹800',dow:'WED',dnum:'7',price:800,status:'upcoming',note:'Pricing my first offer.'},
 {id:5,name:'Meera Iyer',ini:'M',img:IMG.maya||'/images/maya-avatar.jpg',service:'Video · 30 min',kind:'video',handle:'@meera.iyer',when:'Sat · 12:00 PM',detail:'12:00 – 12:30 PM · Video · 30 min · ₹1,500',dow:'SAT',dnum:'10',price:1500,status:'upcoming',note:'Content plan review.'}];
-const COLORS=[['Purple','#5B2EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#EF4444']];
+const COLORS=[['Purple','#592EFF'],['Charcoal','#353241'],['Orange','#F97316'],['Red','#E5484D']];
 const FONTS=['Geist','Figtree','DM Sans','Urbanist'];
 
 export default function Page(){
@@ -140,7 +140,7 @@ function Head({view,sw,save,dirty,pricing,saving,forceActive}){
  const active=dirty||forceActive;
  return <header className="pagehead">{view==='availability'&&<button className="backlink" onClick={()=>sw('hero')}>←&nbsp;&nbsp;Bookings</button>}<div><h1>{view==='availability'?'Availability':'Bookings'}</h1>
   <p>{view==='availability'?'Set when people can book you, and what your calls cost.':view==='hero'?'Get booked for 1:1 calls by fans and brands.':'Manage 1:1 call requests from fans and brands, and your upcoming calls.'}</p></div>
-  {view==='availability'?<div className="headright"><button className="tzpill" type="button"><GlobeIcon/>Asia/Kolkata (IST)<span aria-hidden="true">⌄</span></button><button className={'savebeige'+(saving?' saving':active?' dirty':'')} disabled={saving||!active} onClick={save}>{saving?<><span className="spinner" aria-hidden="true"></span>Saving...</>:'Save availability'}</button></div>:view==='calls'?<div className="headright callshead"><button className="managebtn" onClick={()=>sw('availability')}><SideIcon n="Bookings"/>Manage availability &amp; Pricing</button><button className="schedulebtn" onClick={()=>sw('availability')}><SideIcon n="Brands & Work"/>Schedule a brand call</button></div>:null}
+  {view==='availability'?<div className="headright"><label className="tzpill"><GlobeIcon/><select className="tzselect" aria-label="Timezone" defaultValue="Asia/Kolkata (IST)">{['Asia/Kolkata (IST)','Asia/Dubai (GST)','Europe/London (GMT)','America/New_York (EST)','America/Los_Angeles (PST)'].map(z=><option key={z}>{z}</option>)}</select></label><button className={'savebeige'+(saving?' saving':active?' dirty':'')} disabled={saving||!active} onClick={save}>{saving?<><span className="spinner" aria-hidden="true"></span>Saving...</>:'Save availability'}</button></div>:view==='calls'?<div className="headright callshead"><button className="managebtn" onClick={()=>sw('availability')}><SideIcon n="Bookings"/>Manage availability &amp; Pricing</button><button className="schedulebtn" onClick={()=>sw('availability')}><SideIcon n="Brands & Work"/>Schedule a brand call</button></div>:null}
   </header>}
 
 function TimeMenu({value,day,week,onPick}){
@@ -198,12 +198,15 @@ function KindIcon({kind}){return kind==='voice'
  ?<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
  :<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-3v10l-7-3"/></svg>}
 function Calls(p){
- const[menu,setMenu]=useState(p.menuDemo?3:null);
+ const[menu,setMenu]=useState(p.menuDemo?3:null),[aud,setAud]=useState('Fans');
  const pending=p.calls.filter(c=>c.status==='pending'),up=p.calls.filter(c=>c.status==='upcoming');
  return <div className="bookpage callspage"><Head view="calls" sw={p.switchView}/>
  <section className="statsrow">{['Total live streams','Total video calls','Total audio calls','Total bookings'].map(a=><article key={a}><div className="statinner"><span><i className="radioicon" aria-hidden="true">((•))</i>{a}</span><b>1,000</b></div><small><em>↗ +12</em> from last week</small></article>)}</section>
  <div className="pastrow"><button className="pastcalls" onClick={()=>p.show('Past calls')}>Past calls&nbsp;&nbsp;›</button></div>
- <div className="callsgrid"><div className="callsleft"><div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>{pending.length}</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
+ <div className="audtabs" role="tablist">{['Brands','Fans'].map(t=><button key={t} role="tab" aria-selected={aud===t} className={aud===t?'on':''} onClick={()=>setAud(t)}>{t}</button>)}</div>
+ <div className="callsgrid"><div className="callsleft">{aud==='Brands'?<><h3 className="sectiontitle">BRAND REQUESTS <em>2</em></h3>
+  {[['Nike India','Collab call · 30 min','Budget shared by AI agent · ₹40,000 campaign'],['Zomato','Intro call · 15 min','AI agent summary ready · timeline 2 weeks']].map(([n,sv,nt])=><article className="request184" key={n}><div className="reqtop"><span className="faceavatar"><span className="pcircle">{n[0]}</span></span><div className="reqinfo"><b>{n}</b><span className="reqservice">{sv}</span><small>{nt}</small></div></div><div className="reqfoot"><span className="spacer"/><button className="declinebtn" onClick={()=>p.show('Brand request declined')}>Decline</button><button className="acceptbtn" onClick={()=>p.show('Accepted — '+n+' has been notified')}>Accept</button></div></article>)}</>:<>
+ <div className="reqhead"><h3 className="sectiontitle">NEEDS YOUR RESPONSE <em>{pending.length}</em></h3><span>Unanswered requests expire after 48h, or 2h before the call</span></div>
   {pending.map(r=><article className="request184" key={r.id}><div className="reqtop"><span className="faceavatar"><img src={r.img} alt=""/></span>
    <div className="reqinfo"><b>{r.name}</b><span className="reqservice"><KindIcon kind={r.kind}/>{r.service}</span><small>{r.handle}</small></div>
    <div className="reqprice"><strong>₹{r.price.toLocaleString('en-IN')}</strong><span className="respondpill">◷ Respond in {r.respond}</span></div></div>
@@ -220,7 +223,9 @@ function Calls(p){
    {menu===r.id&&<span className="moremenu"><button onClick={()=>{setMenu(null);p.cancelOne(r)}}>Cancel call</button>
    <button onClick={()=>{setMenu(null);p.show(`Reschedule link sent to ${r.name}`)}}>Reschedule</button>
    <button className="danger" onClick={()=>{setMenu(null);p.setCancelAll(true)}}>Cancel all upcoming calls</button></span>}</span></article>)}</section>
-  <button className="cancelall" onClick={()=>p.setCancelAll(true)}>Cancel all upcoming calls</button></div>
+  <button className="cancelall" onClick={()=>p.setCancelAll(true)}>Cancel all upcoming calls</button>
+  <h3 className="sectiontitle upcomingtitle">BOOKING HISTORY</h3>
+  <section className="historycard">{[['Aarav Kapoor','Video · 30 min · Mon, Sep 28','₹1,500'],['Sana Sheikh','Voice · 15 min · Fri, Sep 25','₹800'],['Dev Patel','Video · 30 min · Tue, Sep 22','₹1,500']].map(([n,d,pr])=><div className="historyrow" key={n}><span className="pcircle">{n[0]}</span><div><b>{n}</b><small>{d}</small></div><b>{pr}</b><span className="paidpill">Paid</span></div>)}</section></>}</div>
  <aside className="callsright">{p.afterDecline&&<><div className="summarygrid">
    <section className="summarycard"><span>🔔 Needs your response</span><b>03</b><small>2 from fans · 2 from brands</small></section>
    <section className="summarycard"><span>▦ Upcoming this week</span><b>05</b><small>Next: Today, 4:00 PM</small></section></div>
@@ -246,11 +251,11 @@ function Auth(p){
  </div></div>}
 
 function Entry(p){
- const[err,setErr]=useState('');
+ const[err,setErr]=useState(''),[cc,setCc]=useState('+91');
  const submit=e=>{e.preventDefault();const v=p.identity.trim();
   if(p.method==='email'&&!emailOk(v)){setErr('⚠ Please enter a valid email address.');return}
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
-  setErr('');if(p.method==='phone'){p.setOtpNext(p.mode==='signin'?'website':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
+  setErr('');if(p.method==='phone'){if(!v.startsWith('+'))p.setIdentity(cc+' '+v);p.setOtpNext(p.mode==='signin'?'website':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
  return <form className="entryform" onSubmit={submit}><div className="entrytop">
   <div className="checkcircle" aria-hidden="true"></div><h2 className="authh">Welcome to Creators.app</h2>
@@ -258,7 +263,9 @@ function Entry(p){
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
    <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity('');setErr('')}}>
    {p.method==='email'?<><PhoneIcon/>Use Mobile Number</>:<><MailIcon/>Use Email</>}</button></div>
-  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 00000 00000'} onChange={e=>{p.setIdentity(e.target.value);setErr('')}} onBlur={()=>{const v=p.identity.trim();if(v&&p.method==='email'&&!emailOk(v))setErr('⚠ Please enter a valid email address.');if(v&&p.method==='phone'&&v.replace(/\D/g,'').length<10)setErr('⚠ Please enter a valid mobile number.')}}/>
+  {p.method==='phone'?<div className="phonewrap"><select className="ccselect" aria-label="Country code" value={cc} onChange={e=>setCc(e.target.value)}>{['+91','+1','+44','+971','+65'].map(c=><option key={c}>{c}</option>)}</select>
+  <input aria-label="Mobile number" autoComplete="tel" inputMode="tel" className={'input54'+(err?' error':'')} value={p.identity} placeholder="00000 00000" onChange={e=>{p.setIdentity(e.target.value);setErr('')}} onBlur={()=>{const v=p.identity.trim();if(v&&v.replace(/\D/g,'').length<10)setErr('⚠ Please enter a valid mobile number.')}}/></div>:
+  <input aria-label="Email" autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 00000 00000'} onChange={e=>{p.setIdentity(e.target.value);setErr('')}} onBlur={()=>{const v=p.identity.trim();if(v&&p.method==='email'&&!emailOk(v))setErr('⚠ Please enter a valid email address.');if(v&&p.method==='phone'&&v.replace(/\D/g,'').length<10)setErr('⚠ Please enter a valid mobile number.')}}/>}
   {err&&<div className="errtxt">{err}</div>}
   <button className="btn48 full entrybtn" disabled={!p.identity.trim()}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
   {p.method==='email'&&<><div className="entrydivider"></div><div className="entrysocial">
@@ -422,7 +429,7 @@ function Building(p){
  const[pct,setPct]=useState(12);
  useEffect(()=>{if(new URLSearchParams(location.search).get('demo')==='building'){setPct(68);return}
   const t=setInterval(()=>setPct(v=>{if(v>=100){clearInterval(t);setTimeout(()=>p.dash('hero',`Your website is live — creators.app/${p.profile.user||'aanya'}`),400);return 100}return Math.min(100,v+11)}),220);return()=>clearInterval(t)},[]);
- return <div className="building"><div className="buildring" style={{background:`conic-gradient(#5B2EFF ${pct*3.6}deg,#ECEDE8 0)`}}><span>{pct}%</span></div>
+ return <div className="building"><div className="buildring" style={{background:`conic-gradient(#592EFF ${pct*3.6}deg,#ECEDE8 0)`}}><span>{pct}%</span></div>
   <h2 className="authh">Building your website</h2><p className="authsub">Publishing creators.app/{p.profile.user||'aanya'}…</p></div>}
 
 function CopyModal({week,from,close,apply}){
