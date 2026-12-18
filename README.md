@@ -38,7 +38,9 @@ Email sign-up: entry → create password → directly Complete your
 profile (no OTP) → crop (drag/zoom) → website customise (colour/font
 live preview) → building → dashboard.
 Email sign-in (existing account): entry → enter password → directly
-Your Website (no OTP). Password reset: request → check inbox.
+Your Website (no OTP). Demo logic: typing `wrong` or `incorrect` as
+the password shows the incorrect-password error state; any other
+password succeeds. Password reset: request → check inbox.
 Phone: entry → OTP (demo code 123456) → profile (new) / Your
 Website (existing).
 Bookings hero → Availability (toggles, intervals, copy hours,

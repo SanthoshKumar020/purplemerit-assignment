@@ -182,9 +182,9 @@ function Entry(p){
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
    <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity('');setErr('')}}>
    {p.method==='email'?<><PhoneIcon/>Use Mobile Number</>:<><MailIcon/>Use Email</>}</button></div>
-  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 00000 00000'} onChange={e=>p.setIdentity(e.target.value)}/>
+  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 00000 00000'} onChange={e=>{p.setIdentity(e.target.value);setErr('')}} onBlur={()=>{const v=p.identity.trim();if(v&&p.method==='email'&&!emailOk(v))setErr('⚠ Please enter a valid email address.');if(v&&p.method==='phone'&&v.replace(/\D/g,'').length<10)setErr('⚠ Please enter a valid mobile number.')}}/>
   {err&&<div className="errtxt">{err}</div>}
-  <button className="btn48 full entrybtn" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
+  <button className="btn48 full entrybtn" disabled={!p.identity.trim()}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
   {p.method==='email'&&<><div className="entrydivider"></div><div className="entrysocial">
    <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.setModal(p.mode==='signin'?'website':'profile')}}><GoogleG/>Sign in with Google</button>
    <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.setModal(p.mode==='signin'?'website':'profile')}}><Apple/>Sign in with Apple</button></div></>}
@@ -197,9 +197,9 @@ function Pill({p}){return <div className="idpill"><span>{p.identity}</span><butt
 function EyeIcon({off}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>{off&&<path d="m4 4 16 16"/>}</svg>}
 function Password(p){
  const[pw,setPw]=useState(''),[show,setShow]=useState(false),[err,setErr]=useState('');
- return <form className="passform" onSubmit={e=>{e.preventDefault();if(pw==='wrongpass'){setErr('⚠ Incorrect password. Try again or reset your password.');return}p.setModal('website')}}>
+ return <form className="passform pwlogin" onSubmit={e=>{e.preventDefault();if(['wrong','incorrect'].includes(pw.trim().toLowerCase())){setErr('⚠ Incorrect password. Try again or reset it.');return}p.setModal('website')}}>
   <Pill p={p}/><h2 className="authh left">Enter your password</h2><p className="authsub left">Welcome back! Enter your password to continue.</p>
-  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>setPw(e.target.value)}/>
+  <div className={'pwwrap'+(err?' error':'')}><input aria-label="Password" autoComplete="current-password" type={show?'text':'password'} placeholder="Enter your password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}><EyeIcon off={show}/></button></div>
   {err&&<div className="errtxt">{err}</div>}
   <div className="forgotrow"><button type="button" className="textlink" onClick={()=>p.setModal('reset')}>Forgot password?</button></div>
@@ -213,8 +213,7 @@ function CreatePw(p){
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)}/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}><EyeIcon off={show}/></button></div>
-  <div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>
-  {err&&<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>}
+  {err?<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>:<div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>}
   <button className="btn48 full" disabled={!ok}>Create Account</button></form>}
 function Reset(p){return <div className="passform"><Pill p={p}/><h2 className="authh left">Reset your password</h2>
  <p className="authsub left">We’ll send a reset link to the email above.</p>
@@ -226,7 +225,7 @@ function ResetSent(p){return <div className="passform"><Pill p={p}/><h2 classNam
 function Otp(p){
  const[d,setD]=useState(Array(6).fill('')),[err,setErr]=useState(''),[secs,setSecs]=useState(30),refs=useRef([]);
  useEffect(()=>{if(!secs)return;const t=setTimeout(()=>setSecs(secs-1),1000);return()=>clearTimeout(t)},[secs]);
- const change=(i,v)=>{v=v.replace(/\D/g,'');const n=[...d];
+ const change=(i,v)=>{setErr('');v=v.replace(/\D/g,'');const n=[...d];
   if(v.length>1){v.slice(0,6-i).split('').forEach((c,k)=>n[i+k]=c);setD(n);refs.current[Math.min(5,i+v.length)]?.focus();return}
   n[i]=v;setD(n);if(v&&i<5)refs.current[i+1]?.focus()};
  return <div className="otpform"><h2 className="authh left">Enter verification code</h2>
@@ -235,27 +234,43 @@ function Otp(p){
    onChange={e=>change(i,e.target.value)} onKeyDown={e=>e.key==='Backspace'&&!d[i]&&i&&refs.current[i-1]?.focus()}/>)}</div>
   {err&&<div className="errtxt">{err}</div>}
   <p className="otpresend">Didn’t get a code? {secs?<span>Resend in 00:{String(secs).padStart(2,'0')}</span>:<button className="textlink" onClick={()=>{setSecs(30);setErr('');p.show('New code sent')}}>Resend</button>}</p>
-  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'||d.join('')==='482916'?p.setModal(p.otpNext==='website'?'website':'profile'):setErr('⚠ Incorrect code. Check the code and try again.')}>Verify</button>
+  <button className="btn48 full" disabled={d.some(x=>!x)} onClick={()=>d.join('')==='123456'?p.setModal(p.otpNext==='website'?'website':'profile'):setErr("⚠ That code didn't match. Try again.")}>Verify</button>
   <p className="demo">Demo code: 123456</p></div>}
 function Profile(p){
- const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState('');
- const taken=['admin','creators','support'].includes(f.user);
- const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
- return <form className="profileform" onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required.');return}p.setModal('website')}}>
+ const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState(''),[photoErr,setPhotoErr]=useState('');
+ const taken=['aanya','maya','admin','creators','support'].includes(f.user);
+ const fieldsFilled=f.first.trim()&&f.last.trim()&&f.user.trim()&&!taken;
+ const fn=f.first.trim().toLowerCase().replace(/[^a-z0-9]/g,'')||f.user,ln=f.last.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+ const chips=fn?[`${fn}.${ln||'creator'}`,`${fn}_${ln?ln[0]:'x'}`,`its${fn}`]:[];
+ const photo=e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;
+  if(!['image/png','image/jpeg'].includes(file.type)||file.size>5*1024*1024){setPhotoErr({msg:'This file is too large. Please use a PNG or JPG under 5MB.',left:true});return}
+  setPhotoErr('');const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
+ return <form className="profileform" onSubmit={e=>{e.preventDefault();if(taken)return;if(!f.photo){setPhotoErr('A profile photo is required');return}p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
-  <div className="avatarpick">{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>}
-   {!(f.photo&&f.photo!=='demo')&&<label className="plusbadge" aria-label="Add profile photo">+<input type="file" accept="image/*" hidden onChange={photo}/></label>}</div>
-  {f.photo&&f.photo!=='demo'&&<label className="replacephoto">Replace Photo<input type="file" accept="image/*" hidden onChange={photo}/></label>}
+  <div className={'avatarpick'+(photoErr?' error':'')}>{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#7A7A7A" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>}
+   {!(f.photo&&f.photo!=='demo')&&<label className="plusbadge" aria-label="Add profile photo">+<input type="file" hidden onChange={photo}/></label>}</div>
+  {photoErr&&<div className={'photoerr'+(photoErr.left?' left':'')} role="alert">⚠ {photoErr.msg||photoErr}</div>}
+  {f.photo&&f.photo!=='demo'&&<label className="replacephoto">Replace Photo<input type="file" hidden onChange={photo}/></label>}
   <div className="namegrid"><label className="fieldlabel">First Name<input className="input54" placeholder="First name" value={f.first} onChange={e=>set('first',e.target.value)}/></label>
    <label className="fieldlabel">Last Name<input className="input54" placeholder="Last name" value={f.last} onChange={e=>set('last',e.target.value)}/></label></div>
   <label className="fieldlabel usernamefield">Username<input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/></label>
-  {taken?<div className="errtxt">⚠ This username is taken. Try another.</div>:err&&<div className="errtxt">{err}</div>}
+  {taken?<><div className="errtxt">⚠ This username is already taken. Try:</div>
+   <div className="userchips">{chips.map(c=><button type="button" key={c} onClick={()=>set('user',c)}>{c}</button>)}</div></>:err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
-  <button className="btn48 full" disabled={!f.photo||!f.first.trim()||!f.last.trim()||!f.user.trim()||taken}>Continue</button></form>}
+  <button className={'btn48 full'+(!f.photo&&fieldsFilled?' darkgrey':'')} disabled={!(f.first.trim()&&f.last.trim()&&f.user.trim())}>Continue</button></form>}
 function ImgIcon({size}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>}
 function Crop(p){
- const[zoom,setZoom]=useState(1.25),[pos,setPos]=useState({x:0,y:0}),drag=useRef(null);
+ const[zoom,setZoom]=useState(1.25),[pos,setPos]=useState({x:0,y:0}),[failed,setFailed]=useState(false),drag=useRef(null);
  const src=p.profile.photo&&p.profile.photo!=='demo'?p.profile.photo:IMG.aanya;
+ const retry=e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;
+  if(!['image/png','image/jpeg'].includes(file.type)||file.size>5*1024*1024){setFailed(true);return}
+  const r=new FileReader();r.onload=()=>{setFailed(false);setPos({x:0,y:0});setZoom(1.25);p.setProfile({...p.profile,photo:r.result})};r.onerror=()=>setFailed(true);r.readAsDataURL(file)};
+ if(failed)return <div className="cropform uploadfailed"><h2 className="authh">Upload failed</h2>
+  <p className="authsub">Check your connection and try again.</p>
+  <div className="failbox"><span className="failicon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg></span>
+  <span>Upload failed</span></div>
+  <div className="croprow"><button className="cropcancel" onClick={()=>{p.setProfile({...p.profile,photo:''});p.setModal('profile')}}>Cancel</button>
+  <label className="btn48 savephoto tryagain">Try Again<input type="file" hidden onChange={retry}/></label></div></div>;
  const save=()=>{const img=new Image();img.onload=()=>{try{
    const S=360,R=280,out=600,c=document.createElement('canvas');c.width=out;c.height=out;const x=c.getContext('2d');
    const cover=Math.max(S/img.naturalWidth,S/img.naturalHeight)*zoom;
@@ -266,13 +281,13 @@ function Crop(p){
    p.setProfile({...p.profile,photo:c.toDataURL('image/jpeg',.92)});
   }catch(e){if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'})}
   p.setModal('profile');p.show('Photo saved')};
-  img.onerror=()=>{if(!p.profile.photo)p.setProfile({...p.profile,photo:'demo'});p.setModal('profile');p.show('Photo saved')};
+  img.onerror=()=>setFailed(true);
   img.src=src};
  return <div className="cropform"><h2 className="authh">Crop your photo</h2>
   <p className="authsub">For best results, use a PNG or JPG image at least 300 × 300px.</p>
   <div className="croparea" onPointerDown={e=>{drag.current={x:e.clientX-pos.x,y:e.clientY-pos.y};e.currentTarget.setPointerCapture(e.pointerId)}}
    onPointerMove={e=>drag.current&&setPos({x:e.clientX-drag.current.x,y:e.clientY-drag.current.y})} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
-   <img src={src} alt="Profile photo" draggable={false} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>
+   <img src={src} alt="Profile photo" draggable={false} onError={()=>setFailed(true)} style={{transform:`translate(${pos.x}px,${pos.y}px) scale(${zoom})`}}/>
    <div className="cropring"/></div>
   <div className="zoomrow"><ImgIcon size={14}/><input aria-label="Zoom" type="range" min="1" max="2" step=".01" value={zoom} onChange={e=>setZoom(+e.target.value)}/><ImgIcon size={18}/></div>
   <div className="croprow"><button className="cropcancel" onClick={()=>p.setModal('profile')}>Cancel</button>

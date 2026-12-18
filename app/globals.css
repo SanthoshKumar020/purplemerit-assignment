@@ -665,6 +665,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .entrycard .input54::placeholder{color:#6E6A75}
 .entrycard .input54:focus{border-color:#353241}
 .entrycard .errtxt{margin:10px 0 0}
+/* Invalid email state: Figma 560x650, red border, black Continue (blocked on submit) */
+.entrycard:has(.errtxt){height:650px}
+.entrycard .input54.error{border-color:#DC2626}
 .entrycard .btn48.full.entrybtn{width:464px;height:48px;margin-top:24px;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
 .entrycard .btn48.full.entrybtn:disabled{background:#E6E6E8;border-color:#E6E6E8;color:#A3A0AA}
 .entrycard.phonecard{height:435px}
@@ -672,7 +675,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .entrysocial{padding:32px 48px 40px;display:flex;flex-direction:column;gap:12px}
 .entrycard .socialbtn{width:464px;height:44px;border:1px solid #E2E0E6;border-radius:10px;background:#FAFAF8;font-size:15px;font-weight:600;color:#353241;gap:10px}
 @media(max-width:640px){
- .entrycard,.entrycard.phonecard{width:100%;max-width:560px;height:auto;min-height:0;border-radius:20px}
+ .entrycard,.entrycard.phonecard,.entrycard:has(.errtxt){width:100%;max-width:560px;height:auto;min-height:0;border-radius:20px}
  .entrycard.phonecard .entrytop{padding-bottom:36px}
  .entrytop{padding:36px 20px 0}
  .checkcircle{width:64px;height:64px}
@@ -697,6 +700,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .passcard .pwwrap input::placeholder{color:#6E6A75}
 .passcard .pwwrap button{display:flex;align-items:center;padding:0 16px;color:#353241}
 .passcard .errtxt{margin:10px 0 0}
+/* Incorrect password state: Figma 560x481, red border + message, black Log In stays */
+.passcard:has(.pwlogin .errtxt){min-height:481px}
+.passcard:has(.pwlogin .errtxt) .forgotrow{margin-top:6px}
 .passcard .forgotrow{width:464px;margin:12px 0 0}
 .passcard .forgotrow .textlink{font-size:15px;font-weight:700;color:#18171C;padding:0}
 .passcard .btn48.full{width:464px;height:48px;margin-top:24px;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
@@ -732,7 +738,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .otpcard .otpboxes{display:flex;gap:25.6px;width:464px;margin:24px 0 0}
 .otpcard .otpboxes input{width:56px;height:56px;flex:none;border:1px solid #E2E0E6;border-radius:10px;background:#FFFFFF;text-align:center;font-size:20px;font-weight:600;color:#353241;outline:none;padding:0}
 .otpcard .otpboxes input:focus{border-color:#353241}
-.otpcard .otpboxes input.error{border-color:#DC2626}
+.otpcard .otpboxes input.error{border-color:#DC2626;color:#DC2626}
+/* OTP error state: Figma 560x425, red boxes/digits + message */
+.otpcard:has(.errtxt){min-height:425px}
 .otpcard .errtxt{margin:10px 0 0}
 .otpresend{width:464px;text-align:center;font-size:13px;line-height:18px;color:#77736B;margin:20px 0 0}
 .otpresend span{color:#353241;font-weight:500}
@@ -770,12 +778,27 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .profilecomplete .replacephoto{display:block;text-align:center;font-size:14px;line-height:18px;color:#55525E;text-decoration:underline;text-underline-offset:2px;margin-top:12px;cursor:pointer}
 .profilecomplete:has(.replacephoto) .namegrid{margin-top:20px}
 .profilecomplete:has(.replacephoto) .btn48.full:not(:disabled){background:#5A2EFF;border-color:#5A2EFF;color:#FFFFFF}
+/* 3f Upload Error (Invalid File): Figma 440x642, red avatar outline, warning under avatar, darker grey Continue */
+.profilecomplete:has(.photoerr){min-height:642px}
+.profilecomplete .avatarpick.error>span,.profilecomplete .avatarpick.error img{box-shadow:0 0 0 2px #D92D20}
+.profilecomplete .photoerr{margin-top:18px;text-align:center;font-size:14px;line-height:18px;font-weight:500;color:#B42318}
+.profilecomplete .photoerr.left{width:360px;text-align:left}
+.profilecomplete:has(.photoerr) .namegrid{margin-top:24px}
+.profilecomplete .btn48.full.darkgrey{background:#8E8B96;border-color:#8E8B96;color:#FFFFFF;cursor:not-allowed}
+/* Username taken state: Figma 440x652, red username border, suggestion chips, black Continue (blocked) */
+.profilecomplete:has(.userchips){min-height:652px}
+.profilecomplete .input54.error{border-color:#DC2626}
+.profilecomplete .userchips{display:flex;gap:8px;width:360px;margin-top:10px;flex-wrap:wrap}
+.profilecomplete .userchips button{border:1px solid #E2E0E6;background:#F7F5F0;color:#353241;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer}
+.profilecomplete .userchips button:hover{border-color:#353241}
+.profilecomplete:has(.userchips) .btn48.full{background:#18171C;border-color:#18171C;color:#FFFFFF}
+.profilecomplete:has(.userchips) .namegrid{margin-top:14px}
 @media(max-width:640px){
  .profilecomplete{width:100%;max-width:440px;min-height:0;padding:36px 20px;border-radius:16px}
  .profilecomplete .authh{font-size:24px;line-height:30px}
  .profilecomplete .namegrid{grid-template-columns:1fr 1fr;gap:10px;width:100%}
  .profilecomplete .namegrid .input54{width:100%}
- .profilecomplete .usernamefield,.profilecomplete .errtxt,.profilecomplete .btn48.full{width:100%}
+ .profilecomplete .usernamefield,.profilecomplete .errtxt,.profilecomplete .btn48.full,.profilecomplete .photoerr.left,.profilecomplete .userchips{width:100%}
 }
 
 /* 3f — Profile Completion Crop Photo (After Upload): Figma 440 card, user PNG 18 Dec */
@@ -794,11 +817,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .cropcard .croprow{display:flex;align-items:center;width:360px;margin-top:18px}
 .cropcard .cropcancel{flex:1;background:none;border:0;font-size:15px;font-weight:500;color:#55525E;cursor:pointer;padding:12px 0}
 .cropcard .savephoto{width:206px;height:48px;flex:none;border-radius:10px;font-size:15px;font-weight:600;background:#18171C;border-color:#18171C;color:#FFFFFF}
+/* 3f Crop Upload Failed: Figma 440x580, beige warning box, Cancel / black Try Again */
+.cropcard .uploadfailed .failbox{width:360px;min-height:360px;margin:20px auto 0;border-radius:12px;background:#F5F0E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#8A6D3B;font-size:15px;font-weight:600}
+.cropcard .uploadfailed .failicon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#EFE6D2;color:#B42318}
+.cropcard .uploadfailed .tryagain{display:grid;place-items:center;cursor:pointer}
 @media(max-width:640px){
  .cropcard{width:100%;max-width:440px;min-height:0;padding:32px 20px 28px;border-radius:16px}
  .cropcard .croparea{width:min(360px,100%);height:auto;aspect-ratio:1}
  .cropcard .croparea img{width:100%;height:100%}
- .cropcard .zoomrow,.cropcard .croprow{width:100%}
+ .cropcard .zoomrow,.cropcard .croprow,.cropcard .uploadfailed .failbox{width:100%}
  .cropcard .savephoto{width:min(206px,55%)}
 }
 
