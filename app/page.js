@@ -159,7 +159,7 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 creator600':'modal560 pass455';
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 entrycard':'modal560 pass455';
  return <div className="overlay authoverlay" onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
@@ -174,18 +174,22 @@ function Entry(p){
   if(p.method==='phone'&&v.replace(/\D/g,'').length<10){setErr('⚠ Please enter a valid mobile number.');return}
   setErr('');if(p.method==='phone'){p.setOtpNext(p.mode==='signin'?'dashboard':'profile');p.setModal('otp')}else p.setModal(p.mode==='signin'?'password':'create-password')};
  const valid=p.method==='email'?emailOk(p.identity):p.identity.replace(/\D/g,'').length>=10;
- return <form onSubmit={submit}><div className="logo72">C</div><h2 className="authh">Welcome to Creators.app</h2>
+ return <form className="entryform" onSubmit={submit}><div className="entrytop">
+  <div className="checkcircle" aria-hidden="true"></div><h2 className="authh">Welcome to Creators.app</h2>
   <p className="authsub">Please sign in or sign up below.</p>
   <div className="labelrow"><label>{p.method==='email'?'Email':'Mobile number'}</label>
    <button type="button" onClick={()=>{p.setMethod(p.method==='email'?'phone':'email');p.setIdentity('');setErr('')}}>
-   {p.method==='email'?'☎ Use Mobile Number':'✉ Use Email'}</button></div>
-  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)} autoFocus/>
+   {p.method==='email'?<><PhoneIcon/>Use Mobile Number</>:<><MailIcon/>Use Email</>}</button></div>
+  <input aria-label={p.method==='email'?'Email':'Mobile number'} autoComplete={p.method==='email'?'email':'tel'} inputMode={p.method==='email'?'email':'tel'} className={'input54'+(err?' error':'')} value={p.identity} placeholder={p.method==='email'?'you@email.com':'+91 98765 43210'} onChange={e=>p.setIdentity(e.target.value)}/>
   {err&&<div className="errtxt">{err}</div>}
-  <button className="btn48 full" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button>
-  {p.method==='email'&&<><div className="ordiv"><span>or</span></div><div className="socialcol">
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><b className="g">G</b>Sign in with Google</button>
-   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div></>}
+  <button className="btn48 full entrybtn" disabled={!valid}>{p.method==='email'?'Continue with Email':'Send Code'}</button></div>
+  <div className="entrydivider"></div><div className="entrysocial">
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@example.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><GoogleG/>Sign in with Google</button>
+   <button type="button" className="socialbtn" onClick={()=>{p.setIdentity('aanya@icloud.com');p.mode==='signin'?p.dash('hero','Welcome back, Aanya'):p.setModal('profile')}}><Apple/>Sign in with Apple</button></div>
  </form>}
+function PhoneIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>}
+function MailIcon(){return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>}
+function GoogleG(){return <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>}
 function Apple(){return <svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.5.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.74-.93s2.24.93 3.77.9c1.56-.02 2.55-1.41 3.5-2.81 1.1-1.61 1.56-3.17 1.58-3.25-.03-.02-3.04-1.17-3.07-4.59ZM14.16 4.06c.8-.97 1.34-2.31 1.19-3.65-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.64Z"/></svg>}
 function Pill({p}){return <div className="idpill"><span>{p.identity}</span><button type="button" onClick={()=>p.setModal('entry')}>Edit</button></div>}
 function Password(p){

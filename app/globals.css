@@ -649,3 +649,32 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
  .landbtn{width:132px}
  .imageph{height:260px;margin-top:24px}
 }
+
+/* 3a — Sign In or Sign Up (Creator) ACC-001: exact Figma 1440x960, user PNG 18 Dec */
+.authoverlay{background:rgba(255,255,255,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.entrycard{width:560px;height:611px;padding:0;background:#FFFFFF;border:1px solid #E2E0E6;border-radius:24px;box-shadow:0 4px 12px rgba(0,0,0,.08);overflow:hidden}
+.entryform{display:flex;flex-direction:column;height:100%}
+.entrytop{padding:48px 48px 0;display:flex;flex-direction:column}
+.checkcircle{width:72px;height:72px;border-radius:50%;margin:0 auto;background-image:conic-gradient(#E9EAEC 25%,#F7F7F8 0 50%,#E9EAEC 0 75%,#F7F7F8 0);background-size:14px 14px}
+.entrycard .authh{font-size:20px;line-height:28px;font-weight:700;color:#353241;margin-top:24px}
+.entrycard .authsub{font-size:15px;line-height:22px;color:#6E6A75;margin:6px 0 0}
+.entrycard .labelrow{margin-top:30px;margin-bottom:14px}
+.entrycard .labelrow label{font-size:15px;font-weight:700;color:#353241}
+.entrycard .labelrow button{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#55525E;padding:0}
+.entrycard .input54{width:464px;height:52px;border:1px solid #E2E0E6;border-radius:10px;padding:0 16px;font-size:15px;color:#353241;background:#fff}
+.entrycard .input54::placeholder{color:#6E6A75}
+.entrycard .input54:focus{border-color:#353241}
+.entrycard .errtxt{margin:10px 0 0}
+.entrycard .btn48.full.entrybtn{width:464px;height:48px;margin-top:24px;border-radius:10px;font-size:15px;font-weight:600}
+.entrycard .btn48.full.entrybtn:disabled{background:#E6E6E8;border-color:#E6E6E8;color:#A3A0AA}
+.entrydivider{height:1px;background:#ECEAF0;margin-top:auto}
+.entrysocial{padding:32px 48px 40px;display:flex;flex-direction:column;gap:12px}
+.entrycard .socialbtn{width:464px;height:44px;border:1px solid #E2E0E6;border-radius:10px;background:#FAFAF8;font-size:15px;font-weight:600;color:#353241;gap:10px}
+@media(max-width:640px){
+ .entrycard{width:100%;max-width:560px;height:auto;min-height:0;border-radius:20px}
+ .entrytop{padding:36px 20px 0}
+ .checkcircle{width:64px;height:64px}
+ .entrycard .input54,.entrycard .btn48.full.entrybtn,.entrycard .socialbtn{width:100%}
+ .entrydivider{margin-top:28px}
+ .entrysocial{padding:24px 20px 28px}
+}
