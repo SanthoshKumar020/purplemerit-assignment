@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@400;600;700&family=Geist:wght@400;500;600;700&family=Urbanist:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@400;600;700&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Urbanist:wght@400;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Geist,Inter,system-ui,sans-serif;color:#353241;background:#EDECE8}
 button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
@@ -614,4 +614,38 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
  .pass455{width:100%;max-width:480px;padding:36px 20px 28px}
  .pass455 .idpill,.pass455 .pwwrap,.pass455 .forgotrow,.pass455 .input54,.pass455 .btn48.full{width:100%}
  .authavatar{margin-top:-68px}
+}
+
+/* Landing Page — Lo-Fi (Dummy): exact Figma frame 1440x1396, user PNG 18 Dec */
+.landing{min-height:1396px;background:#FFFFFF;font-family:Inter,system-ui,sans-serif;color:#333}
+.landbar{position:relative;height:65px;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:#F5F5F5;border-bottom:0}
+.logoph{width:110px;height:24px;flex:none;background:#BFBFBF;border-radius:0}
+.landbar nav{position:absolute;left:418px;top:50%;transform:translateY(-50%);display:flex;gap:32px}
+.landbar nav a{color:#595959;text-decoration:none;font-size:14px;font-weight:400;line-height:17px;white-space:nowrap}
+.landact{display:flex;align-items:center;gap:25px;margin-left:auto}
+.signin{background:none;border:0;padding:0;font-size:14px;font-weight:400;color:#1A1A1A;white-space:nowrap}
+.joinbtn{width:146px;height:33px;padding:0;border:0;border-radius:5px;background:#1A1A1A;color:#fff;font-size:14px;font-weight:400;white-space:nowrap}
+.landmain{text-align:center;padding:97px 24px 0}
+.eyebrow{font-size:12px;font-weight:400;letter-spacing:.14em;line-height:15px;color:#8C8C8C}
+.landmain h1{font-size:49px;line-height:59px;font-weight:700;letter-spacing:-.01em;color:#333;margin:18px auto 0;max-width:680px}
+.landmain p{font-size:17px;line-height:23px;font-weight:400;color:#737373;max-width:560px;margin:14px auto 0}
+.landcta{display:flex;gap:14px;justify-content:center;margin:23px 0 0}
+.landbtn{width:126px;height:44px;padding:0;border-radius:6px;font-size:15px;font-weight:400}
+.landbtn-dark{background:#4D4D4D;border:1px solid #4D4D4D;color:#fff}
+.landbtn-light{width:124px;background:#fff;border:1px solid #BFBFBF;color:#4D4D4D}
+.imageph{width:1000px;max-width:100%;height:460px;margin:22px auto 0;background:#D9D9D9;border-radius:0;display:grid;place-items:center;color:#8C8C8C;font-size:14px;font-weight:400;letter-spacing:.02em}
+@media(max-width:1100px){.landbar nav{display:none}}
+@media(max-width:640px){
+ .landing{min-height:100vh}
+ .landbar{height:60px;padding:14px 16px;gap:10px;flex-wrap:nowrap}
+ .logoph{width:72px;height:20px}
+ .landact{gap:14px}
+ .signin{font-size:13px}
+ .joinbtn{width:auto;height:34px;padding:0 14px;font-size:13px}
+ .landmain{padding:56px 20px 48px}
+ .landmain h1{font-size:36px;line-height:42px;margin-top:18px}
+ .landmain p{font-size:16px;line-height:23px;margin-top:20px}
+ .landcta{flex-direction:row}
+ .landbtn{width:132px}
+ .imageph{height:260px;margin-top:24px}
 }

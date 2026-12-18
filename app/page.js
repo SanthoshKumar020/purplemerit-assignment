@@ -67,15 +67,15 @@ export default function Page(){
  </div>}
 
 function Landing({open,show}){
- return <div className="landing"><header className="landbar"><div className="logoph">creators.app</div>
-  <nav>{['Nav1','Nav2','Nav3','Nav4'].map(x=><a key={x} href="#" onClick={e=>{e.preventDefault();show('Dummy link')}}>{x}</a>)}</nav>
+ return <div className="landing"><header className="landbar"><div className="logoph" aria-hidden="true"></div>
+  <nav>{['Nav 1','Nav 2','Nav 3','Nav 4'].map(x=><a key={x} href="#" onClick={e=>{e.preventDefault();show('Dummy link')}}>{x}</a>)}</nav>
   <div className="landact"><button className="signin" onClick={()=>open('signin')}>Sign In</button><button className="joinbtn" onClick={()=>open('join')}>Join as a Creator</button></div></header>
   <main className="landmain"><div className="eyebrow">PLACEHOLDER EYEBROW TEXT</div>
   <h1>Lo-Fi Dummy Headline Goes Here</h1>
   <p>Placeholder supporting copy for the dummy landing page. This text stands in for real messaging until content is finalized.</p>
-  <div className="landcta"><button className="btn48 landbtn" onClick={()=>open('join')}>Get Started</button>
-  <button className="btn48 outline landbtn" onClick={()=>show('Dummy link')}>Learn More</button></div>
-  <div className="imageph"><img src={IMG.landing} alt="Creators collaborating and planning content together"/></div></main></div>}
+  <div className="landcta"><button className="landbtn landbtn-dark" onClick={()=>open('join')}>Get Started</button>
+  <button className="landbtn landbtn-light" onClick={()=>show('Dummy link')}>Learn More</button></div>
+  <div className="imageph">IMAGE PLACEHOLDER</div></main></div>}
 
 function Sidebar({tab,nav,show}){
  const groups=[['OVERVIEW',[['⌂','Home'],['▦','Bookings'],['✉','Messages'],['↗','Analytics']]],
