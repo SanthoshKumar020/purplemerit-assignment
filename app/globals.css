@@ -711,3 +711,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 .createcard .helper{width:464px;font-size:13px;line-height:18px;color:#6E6A75;margin:12px 0 0}
 .createcard .btn48.full{margin-top:20px}
 @media(max-width:640px){.createcard .helper{width:100%}}
+
+/* 3b-recovery-2 — Check Your Inbox ACC-006: exact Figma 560x386, user PNG 18 Dec */
+.inboxcard{min-height:386px}
+.inboxcard .authsub{margin-bottom:0}
+.inboxcard .resend{text-align:left;margin:16px 0 0;font-size:14px;line-height:20px;color:#77736B}
+.inboxcard .resend .textlink{color:inherit;font-weight:400;padding:0}
