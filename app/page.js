@@ -43,7 +43,7 @@ export default function Page(){
  const switchView=v=>{if(dirty&&view==='availability'&&v!==view){setUnsaved('view:'+v);return}setView(v)};
  const P={modal,setModal,mode,method,setMethod,identity,setIdentity,profile,setProfile,site,setSite,building,setBuilding,dash,show,otpNext,setOtpNext};
  return <div className="frame1440">
-  {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setModal('entry')}} show={show}/>:<div className="dash">
+  {screen==='landing'?<Landing open={m=>{setMode(m);setMethod('email');setIdentity('');setModal('entry')}} show={show}/>:<div className="dash">
    <Sidebar tab={tab} nav={nav} show={show}/>
    <main className="main1100">{tab!=='Bookings'?<div className="placeholder"><h1>{tab}</h1><p>Outside assignment scope — Bookings is built out.</p><button className="btn48" onClick={()=>setTab('Bookings')}>Go to Bookings</button></div>:
    <Bookings view={view} switchView={switchView} week={week} setWeek={setWeek} unavail={unavail} setUnavail={setUnavail}
@@ -159,7 +159,7 @@ function Calls(p){
 
 function Auth(p){
  const back={password:'entry','create-password':'entry',reset:'password','reset-sent':'reset',otp:p.otpNext==='dashboard'?'password':'entry',profile:'otp',crop:'profile',website:'profile'}[p.modal];
- const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='password'?'modal560 pass455':'modal560 creator600';
+ const cls=p.modal==='website'?'modalwebsite':p.modal==='profile'?'modal440':p.modal==='crop'?'modal374':p.modal==='otp'?'modal560 otp384':p.modal==='entry'?'modal560 creator600':'modal560 pass455';
  return <div className="overlay authoverlay" onClick={()=>!p.building&&p.setModal(null)}><div className={cls} onClick={e=>e.stopPropagation()}>
   {back&&!p.building&&<button className="backarrow" aria-label="Go back" title="Back" onClick={()=>p.setModal(back)}>←</button>}
   {p.building?<Building {...p}/>:p.modal==='entry'?<Entry {...p}/>:p.modal==='password'?<Password {...p}/>
@@ -205,8 +205,8 @@ function CreatePw(p){
   <h2 className="authh left">Create a password</h2><p className="authsub left">You’re creating a new Creators.app account.</p>
   <div className={'pwwrap'+(err?' error':'')}><input aria-label="Create a password" autoComplete="new-password" type={show?'text':'password'} placeholder="Create a password" value={pw} onChange={e=>setPw(e.target.value)} autoFocus/>
   <button type="button" aria-label={show?'Hide password':'Show password'} title={show?'Hide password':'Show password'} onClick={()=>setShow(!show)}>{show?'🙈':'👁'}</button></div>
-  {err?<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>
-  :<div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>}
+  <div className="helper">Use 8+ characters with a mix of letters, numbers &amp; symbols.</div>
+  {err&&<div className="errtxt">⚠ Password must be 8+ characters and include a letter, a number, and a symbol.</div>}
   <button className="btn48 full" disabled={!ok}>Create Account</button></form>}
 function Reset(p){
  const[email,setEmail]=useState('');
@@ -237,15 +237,15 @@ function Profile(p){
  const f=p.profile,set=(k,v)=>p.setProfile({...f,[k]:v}),[err,setErr]=useState('');
  const taken=['admin','creators','support'].includes(f.user);
  const photo=e=>{const file=e.target.files?.[0];if(!file)return;const r=new FileReader();r.onload=()=>{set('photo',r.result);p.setModal('crop')};r.readAsDataURL(file)};
- return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required');return}p.setModal('website')}}>
+ return <form onSubmit={e=>{e.preventDefault();if(taken){setErr('⚠ This username is taken. Try another.');return}if(!f.photo){setErr('⚠ A profile photo is required.');return}p.setModal('website')}}>
   <h2 className="authh">Complete your profile</h2><p className="authsub">This is how fans will see you.</p>
   <div className="avatarpick">{f.photo&&f.photo!=='demo'?<img src={f.photo} alt="Profile photo"/>:<span aria-hidden="true">👤</span>}
    <label className="plusbadge">+<input type="file" accept="image/*" hidden onChange={photo}/></label></div>
-  {f.photo&&<button type="button" className="replace" onClick={()=>p.setModal('crop')}>Replace Photo</button>}
+  {f.photo&&<label className="replace">Replace Photo<input type="file" accept="image/*" hidden onChange={photo}/></label>}
   <div className="namegrid"><input className="input54" placeholder="First Name" value={f.first} onChange={e=>set('first',e.target.value)}/>
    <input className="input54" placeholder="Last Name" value={f.last} onChange={e=>set('last',e.target.value)}/></div>
   <input className={'input54'+(taken?' error':'')} placeholder="Choose a username" value={f.user} onChange={e=>set('user',e.target.value.toLowerCase().replace(/\s/g,''))}/>
-  {err&&<div className="errtxt">{err}</div>}
+  {taken?<div className="errtxt">⚠ This username is taken. Try another.</div>:err&&<div className="errtxt">{err}</div>}
   <div className="usernameurl">creators.app/{f.user||'username'}</div>
   <button className={'btn48 full'+(f.photo?' purplebtn':'')} disabled={!f.photo||!f.first.trim()||!f.last.trim()||!f.user.trim()||taken}>Continue</button></form>}
 function Crop(p){
@@ -275,7 +275,7 @@ function Website(p){
 function Building(p){
  const[pct,setPct]=useState(12);
  useEffect(()=>{if(new URLSearchParams(location.search).get('demo')==='building'){setPct(68);return}
-  const t=setInterval(()=>setPct(v=>{if(v>=100){clearInterval(t);setTimeout(()=>p.dash('hero','Your website is live — creators.app/aanya'),400);return 100}return Math.min(100,v+11)}),220);return()=>clearInterval(t)},[]);
+  const t=setInterval(()=>setPct(v=>{if(v>=100){clearInterval(t);setTimeout(()=>p.dash('hero',`Your website is live — creators.app/${p.profile.user||'aanya'}`),400);return 100}return Math.min(100,v+11)}),220);return()=>clearInterval(t)},[]);
  return <div className="building"><div className="buildring" style={{background:`conic-gradient(#5B2EFF ${pct*3.6}deg,#ECEDE8 0)`}}><span>{pct}%</span></div>
   <h2 className="authh">Building your website</h2><p className="authsub">Publishing creators.app/{p.profile.user||'aanya'}…</p></div>}
 

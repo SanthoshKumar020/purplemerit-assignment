@@ -526,3 +526,5 @@ button:focus-visible,a:focus-visible,select:focus-visible,input[type=checkbox]:f
 }
 .pagehead:has(.backlink){min-height:104px}.pagehead:has(.backlink) .tabs{top:104px}
 @media(max-width:640px){.pagehead:has(.backlink){min-height:0}.pagehead:has(.backlink) .tabs{position:static}}
+.btn48.purplebtn:disabled{background:#E6E6E8;border-color:#E6E6E8;color:#9A978F}
+.replace{cursor:pointer;text-align:center}
